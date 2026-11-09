@@ -132,7 +132,7 @@ public class OverlayRendererLightLevel extends OverlayRendererBase
         if (this.renderObjects.isEmpty())
         {
             this.renderObjects.add(new RenderObjectVbo(() -> this.getName() + " Quads", MaLiLibPipelines.POSITION_TEX_COLOR_MASA_LEQUAL_DEPTH_NO_CULL));
-            this.renderObjects.add(new RenderObjectVbo(() -> this.getName() + " Lines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH));
+            this.renderObjects.add(new RenderObjectVbo(() -> this.getName() + " Lines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH));
         }
     }
 
@@ -230,7 +230,7 @@ public class OverlayRendererLightLevel extends OverlayRendererBase
         LightLevelMarkerMode markerMode = (LightLevelMarkerMode) Configs.Generic.LIGHT_LEVEL_MARKER_MODE.getOptionListValue();
 
         RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:light_level/outlines", this.renderThrough ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH);
+        BufferBuilder builder = ctx.start(() -> "minihud:light_level/outlines", this.renderThrough ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH);
 
         if (markerMode == LightLevelMarkerMode.SQUARE)
         {
@@ -452,30 +452,32 @@ public class OverlayRendererLightLevel extends OverlayRendererBase
 
     private void renderLightLevelCross(float x, float y, float z, Color4f color, float offset1, float offset2, float lineWidth, BufferBuilder buffer)
     {
+        final float dir = offset2 >= offset1 ? 0.70710677F : -0.70710677F;
         y += 0.005F;
 
-        buffer.addVertex(x + offset1, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-        buffer.addVertex(x + offset2, y, z + offset2).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
+        buffer.addVertex(x + offset1, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setNormal(dir, 0.0F, dir).setLineWidth(lineWidth);
+        buffer.addVertex(x + offset2, y, z + offset2).setColor(color.r, color.g, color.b, color.a).setNormal(dir, 0.0F, dir).setLineWidth(lineWidth);
 
-        buffer.addVertex(x + offset1, y, z + offset2).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-        buffer.addVertex(x + offset2, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
+        buffer.addVertex(x + offset1, y, z + offset2).setColor(color.r, color.g, color.b, color.a).setNormal(dir, 0.0F, -dir).setLineWidth(lineWidth);
+        buffer.addVertex(x + offset2, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setNormal(dir, 0.0F, -dir).setLineWidth(lineWidth);
     }
 
     private void renderLightLevelSquare(float x, float y, float z, Color4f color, float offset1, float offset2, float lineWidth, BufferBuilder buffer)
     {
+        final float dir = offset2 >= offset1 ? 1.0F : -1.0F;
         y += 0.005F;
 
-        buffer.addVertex(x + offset1, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-        buffer.addVertex(x + offset1, y, z + offset2).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
+        buffer.addVertex(x + offset1, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, dir).setLineWidth(lineWidth);
+        buffer.addVertex(x + offset1, y, z + offset2).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, dir).setLineWidth(lineWidth);
 
-        buffer.addVertex(x + offset1, y, z + offset2).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-        buffer.addVertex(x + offset2, y, z + offset2).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
+        buffer.addVertex(x + offset1, y, z + offset2).setColor(color.r, color.g, color.b, color.a).setNormal(dir, 0.0F, 0.0F).setLineWidth(lineWidth);
+        buffer.addVertex(x + offset2, y, z + offset2).setColor(color.r, color.g, color.b, color.a).setNormal(dir, 0.0F, 0.0F).setLineWidth(lineWidth);
 
-        buffer.addVertex(x + offset2, y, z + offset2).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-        buffer.addVertex(x + offset2, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
+        buffer.addVertex(x + offset2, y, z + offset2).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, -dir).setLineWidth(lineWidth);
+        buffer.addVertex(x + offset2, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, -dir).setLineWidth(lineWidth);
 
-        buffer.addVertex(x + offset2, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-        buffer.addVertex(x + offset1, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
+        buffer.addVertex(x + offset2, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setNormal(-dir, 0.0F, 0.0F).setLineWidth(lineWidth);
+        buffer.addVertex(x + offset1, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setNormal(-dir, 0.0F, 0.0F).setLineWidth(lineWidth);
     }
 
     private boolean updateLightLevels(Level world, BlockPos center)

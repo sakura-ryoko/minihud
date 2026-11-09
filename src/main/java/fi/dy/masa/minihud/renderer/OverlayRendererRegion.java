@@ -157,11 +157,11 @@ public class OverlayRendererRegion extends OverlayRendererBase
         profiler.push("region_outlines");
         final Color4f color = Color4f.fromColor(Configs.Colors.REGION_OVERLAY_COLOR.getColor(), 0xFF);
         RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:region/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH);
+        BufferBuilder builder = ctx.start(() -> "minihud:region/outlines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4);
 
         for (AABB box : this.boxes)
         {
-            RenderUtils.renderWallOutlines(box, 16, 16, true, cameraPos, color, this.glLineWidth, builder);
+            RenderUtils.renderWallFakeOutlines(box, 16, 16, true, cameraPos, color, this.glLineWidth, builder);
         }
 
         try

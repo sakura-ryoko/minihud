@@ -25,7 +25,6 @@ public abstract class OverlayRendererBase implements IOverlayRenderer
 
     public OverlayRendererBase()
     {
-//        this.glLineWidth = Configs.Generic.DEFAULT_GL_LINE_WIDTH.getFloatValue();
         this.glLineWidth = 1.6f;
         this.lastUpdatePos = BlockPos.ZERO;
         this.updateCameraPos = Vec3.ZERO;
@@ -55,7 +54,7 @@ public abstract class OverlayRendererBase implements IOverlayRenderer
 
         if (useOutlines)
         {
-            this.renderObjects.add(new RenderObjectVbo(() -> this.getName() + "/Outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH));
+            this.renderObjects.add(new RenderObjectVbo(() -> this.getName() + "/Outlines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_3));
         }
     }
 
@@ -128,7 +127,7 @@ public abstract class OverlayRendererBase implements IOverlayRenderer
     public void reset()
     {
         this.resetBuffers();
-        this.glLineWidth = 1.0f;
+//        this.glLineWidth = 1.0f;
         this.lastUpdatePos = BlockPos.ZERO;
         this.updateCameraPos = Vec3.ZERO;
     }

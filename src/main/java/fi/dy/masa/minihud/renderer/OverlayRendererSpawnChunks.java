@@ -320,32 +320,29 @@ public class OverlayRendererSpawnChunks extends OverlayRendererBase implements A
 	    colorLazy = Color4f.fromColor(colorLazy, 0xFF);
 	    colorOuter = Color4f.fromColor(colorOuter, 0xFF);
 
-		final float lineWidth = 3.0f;
-		this.glLineWidth = lineWidth;
-
 		RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:spawn_chunk/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH);
+        BufferBuilder builder = ctx.start(() -> "minihud:spawn_chunk/outlines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4);
 
         // The SpawnPos box looks better with white outlines.  You can't really see the `colorEntity` value
-        fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.center, cameraPos, Color4f.WHITE, 0.001, lineWidth, builder);
+	    fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(this.center, cameraPos, Color4f.WHITE, 0.001, this.glLineWidth, builder);
 
 		if (this.isPlayerFollowing || HudDataManager.getInstance().isSpawnChunkRadiusKnown())
 		{
 			for (AABB entry : this.boxesBrown)
 			{
-				RenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, colorOuter, lineWidth, builder);
+				RenderUtils.renderWallFakeOutlines(entry, 16, 16, true, cameraPos, colorOuter, this.glLineWidth, builder);
 			}
 			for (AABB entry : this.boxesRed)
 			{
-				RenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, colorLazy, lineWidth, builder);
+				RenderUtils.renderWallFakeOutlines(entry, 16, 16, true, cameraPos, colorLazy, this.glLineWidth, builder);
 			}
 			for (AABB entry : this.boxesYellow)
 			{
-				RenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, colorRedstone, lineWidth, builder);
+				RenderUtils.renderWallFakeOutlines(entry, 16, 16, true, cameraPos, colorRedstone, this.glLineWidth, builder);
 			}
 			for (AABB entry : this.boxesGreen)
 			{
-				RenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, colorEntity, lineWidth, builder);
+				RenderUtils.renderWallFakeOutlines(entry, 16, 16, true, cameraPos, colorEntity, this.glLineWidth, builder);
 			}
 		}
 
@@ -391,7 +388,8 @@ public class OverlayRendererSpawnChunks extends OverlayRendererBase implements A
         int cx = (worldSpawn.getX() >> 4);
         int cz = (worldSpawn.getZ() >> 4);
 
-        int minY = this.getMinY(world, worldSpawn, cx, cz);
+//        int minY = this.getMinY(world, worldSpawn, cx, cz);
+        int minY = world != null ? world.getMinY() : -64;
         int maxY = world != null ? world.getMaxY() + 1 : 320;
         BlockPos pos1 = new BlockPos( (cx - chunkRange) << 4      , minY,  (cz - chunkRange) << 4);
         BlockPos pos2 = new BlockPos(((cx + chunkRange) << 4) + 15, maxY, ((cz + chunkRange) << 4) + 15);
@@ -399,6 +397,7 @@ public class OverlayRendererSpawnChunks extends OverlayRendererBase implements A
         return Pair.of(pos1, pos2);
     }
 
+	@Deprecated
     private int getMinY(Level world, BlockPos pos, int cx, int cz)
     {
         Minecraft mc = Minecraft.getInstance();

@@ -84,7 +84,7 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
     protected void allocateBuffers()
     {
         this.clearBuffers();
-        this.renderObjects.add(new RenderObjectVbo(() -> this.getName()+" Lines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH));
+        this.renderObjects.add(new RenderObjectVbo(() -> this.getName()+" Lines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH));
     }
 
     @Override
@@ -108,7 +108,7 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
         Color4f color = Configs.Colors.BLOCK_GRID_OVERLAY_COLOR.getColor();
 
         RenderObjectVbo ctx = this.renderObjects.getFirst();
-        BufferBuilder builder = ctx.start(() -> "minihud:block_grid/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH);
+        BufferBuilder builder = ctx.start(() -> "minihud:block_grid/outlines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH);
 
         switch (mode)
         {
@@ -164,8 +164,8 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
         {
             for (int y = startY; y <= endY; y++)
             {
-                buffer.addVertex((float) x, (float) y, (float) startZ).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-                buffer.addVertex((float) x, (float) y, (float) endZ).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
+                buffer.addVertex((float) x, (float) y, (float) startZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+                buffer.addVertex((float) x, (float) y, (float) endZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
             }
         }
 
@@ -173,8 +173,8 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
         {
             for (int z = startZ; z <= endZ; z++)
             {
-                buffer.addVertex((float) x, (float) startY, (float) z).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-                buffer.addVertex((float) x, (float) endY, (float) z).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
+                buffer.addVertex((float) x, (float) startY, (float) z).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+                buffer.addVertex((float) x, (float) endY, (float) z).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
             }
         }
 
@@ -182,8 +182,8 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
         {
             for (int y = startY; y <= endY; y++)
             {
-                buffer.addVertex((float) startX, (float) y, (float) z).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-                buffer.addVertex((float) endX, (float) y, (float) z).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
+                buffer.addVertex((float) startX, (float) y, (float) z).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+                buffer.addVertex((float) endX, (float) y, (float) z).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
             }
         }
     }
@@ -228,7 +228,7 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
 
                     if (!chunk.getBlockState(posMutable).isAir())
                     {
-                        fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(posMutable, cameraPos, color, 0.001, lineWidth, buffer);
+                        fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(posMutable, cameraPos, color, 0.001, lineWidth, buffer);
                     }
                 }
             }
@@ -280,7 +280,7 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
 
                             if (!chunk.getBlockState(posMutable2).isAir())
                             {
-                                fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(posMutable, cameraPos, color, 0.001, lineWidth, buffer);
+                                fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(posMutable, cameraPos, color, 0.001, lineWidth, buffer);
                                 break;
                             }
                         }
@@ -294,7 +294,7 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
 
                             if (!world.isEmptyBlock(posMutable2))
                             {
-                                fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(posMutable, cameraPos, color, 0.001, lineWidth, buffer);
+                                fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(posMutable, cameraPos, color, 0.001, lineWidth, buffer);
                                 break;
                             }
                         }
