@@ -223,14 +223,14 @@ public class OverlayRendererRandomTickableChunks extends OverlayRendererBase
         final Color4f colorSolid = Color4f.fromColor(color, 0xFF);
 
         RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:random_tick/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+        BufferBuilder builder = ctx.start(() -> "minihud:random_tick/outlines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4, 0);
 
         this.chunkMap.forEach(
                 (pos, boxes) ->
                 {
                     for (AABB bb : boxes)
                     {
-                        RenderUtils.renderWallOutlines(bb, 16, 16, true, cameraPos, colorSolid, this.glLineWidth, builder);
+                        RenderUtils.renderWallFakeOutlines(bb, 16, 16, true, cameraPos, colorSolid, this.glLineWidth, builder);
                     }
                 });
 

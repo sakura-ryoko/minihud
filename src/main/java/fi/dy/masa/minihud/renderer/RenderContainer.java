@@ -18,6 +18,7 @@ import net.minecraft.world.entity.Entity;
 import fi.dy.masa.malilib.util.data.json.JsonUtils;
 import fi.dy.masa.malilib.util.position.PositionUtils;
 import fi.dy.masa.malilib.util.position.Vec3d;
+import fi.dy.masa.minihud.config.Configs;
 
 public class RenderContainer
 {
@@ -77,6 +78,7 @@ public class RenderContainer
                 {
 //                    MiniHUD.LOGGER.error("Container: renderer [{}] needs update!", renderer.getName());
                     renderer.lastUpdatePos = PositionUtils.getEntityBlockPos(entity);
+                    renderer.glLineWidth = Configs.Generic.DEFAULT_LINE_WIDTH.getFloatValue();
                     renderer.update(position, entity, mc, profiler);
                     renderer.setUpdatePosition(position);
                 }

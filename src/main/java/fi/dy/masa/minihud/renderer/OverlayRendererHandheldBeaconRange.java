@@ -155,9 +155,9 @@ public class OverlayRendererHandheldBeaconRange extends OverlayRendererBase
         final Color4f color = Color4f.fromColor(OverlayRendererBeaconRange.getColorForLevel(this.level), 0xFF);
 
         RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:held_beacon/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+        BufferBuilder builder = ctx.start(() -> "minihud:held_beacon/outlines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4, 0);
 
-        RenderUtils.drawBoxAllEdgesBatchedLines(this.box, color, this.glLineWidth, builder);
+        RenderUtils.drawBoxAllEdgesBatchedFakeLines(this.box, color, this.glLineWidth, builder);
 
         try
         {

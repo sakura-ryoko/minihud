@@ -67,7 +67,8 @@ public class OverlayRendererConduitRange extends BaseBlockRangeOverlay<ConduitBl
     protected void updateBlockRange(Level world, BlockPos pos, ConduitBlockEntity be, Vec3d cameraPos, Minecraft mc, ProfilerFiller profiler)
     {
         this.colorLines = Configs.Colors.CONDUIT_RANGE_OUTLINES.getColor();
-        this.combineQuads = Configs.Generic.CONDUIT_RANGE_OVERLAY_COMBINE_QUADS.getBooleanValue();
+//        this.combineQuads = Configs.Generic.CONDUIT_RANGE_OVERLAY_COMBINE_QUADS.getBooleanValue();
+        this.combineQuads = false;      // BROKEN, DO NOT USE
         this.renderThrough = Configs.Generic.CONDUIT_RANGE_OVERLAY_RENDER_THROUGH.getBooleanValue();
         final int range = ((ConduitExtra) be).minihud$getStoredActivatingBlockCount() / 7 * 16;
         final boolean active = be.isActive();
@@ -213,24 +214,21 @@ public class OverlayRendererConduitRange extends BaseBlockRangeOverlay<ConduitBl
         RenderObjectVbo ctx = this.renderObjects.getFirst();
         BufferBuilder builder = ctx.start(() -> "minihud:conduit/quads", this.renderThrough ? MaLiLibPipelines.MINIHUD_SHAPE_NO_DEPTH_OFFSET : MaLiLibPipelines.MINIHUD_SHAPE_OFFSET_NO_CULL, 0);
 
-        synchronized (this.conduits)
+        for (Entry entry : this.conduits)
         {
-            for (Entry entry : this.conduits)
-            {
-//                LOGGER.debug("renderQuads(): pos [{}], count [{}]", entry.pos.toShortString(), this.conduits.size());
-                if (entry == null || entry.positions == null || entry.quads == null || !entry.isActive()) { continue; }
+//            LOGGER.debug("renderQuads(): pos [{}], count [{}]", entry.pos.toShortString(), this.conduits.size());
+            if (entry == null || entry.positions == null || entry.quads == null || !entry.isActive()) { continue; }
 
-                if (this.combineQuads)
-                {
-                    RenderUtils.renderQuads(entry.getQuads(), color, 0, cameraPos, builder);
-                }
-                else
-                {
-                    RenderUtils.renderCircleBlockPositions(entry.getPositions(), PositionUtils.ALL_DIRECTIONS,
-                                                           entry.getTest(), this.renderType,
-                                                           this.layerRange, color, 0,
-                                                           cameraPos, builder);
-                }
+            if (this.combineQuads)
+            {
+                RenderUtils.renderQuads(entry.getQuads(), color, 0, cameraPos, builder);
+            }
+            else
+            {
+                RenderUtils.renderCircleBlockPositions(entry.getPositions(), PositionUtils.ALL_DIRECTIONS,
+                                                       entry.getTest(), this.renderType,
+                                                       this.layerRange, color, 0,
+                                                       cameraPos, builder);
             }
         }
 
@@ -267,26 +265,23 @@ public class OverlayRendererConduitRange extends BaseBlockRangeOverlay<ConduitBl
 
         profiler.push("conduit_outlines");
         RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:conduit/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+        BufferBuilder builder = ctx.start(() -> "minihud:conduit/outlines", this.renderThrough ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4, 0);
 
-        synchronized (this.conduits)
+        for (Entry entry : this.conduits)
         {
-            for (Entry entry : this.conduits)
-            {
-//                LOGGER.debug("renderOutlines(): pos [{}], count [{}]", entry.pos.toShortString(), this.conduits.size());
-                if (entry == null || entry.positions == null || entry.quads == null || !entry.isActive()) { continue; }
+//            LOGGER.debug("renderOutlines(): pos [{}], count [{}]", entry.pos.toShortString(), this.conduits.size());
+            if (entry == null || entry.positions == null || entry.quads == null || !entry.isActive()) { continue; }
 
-                if (this.combineQuads)
-                {
-                    RenderUtils.renderQuadLines(entry.getQuads(), this.colorLines, 0, cameraPos, this.glLineWidth, builder);
-                }
-                else
-                {
-                    RenderUtils.renderCircleBlockOutlines(entry.getPositions(), PositionUtils.ALL_DIRECTIONS,
+            if (this.combineQuads)
+            {
+                RenderUtils.renderQuadFakeLines(entry.getQuads(), this.colorLines, 0, cameraPos, this.glLineWidth, builder);
+            }
+            else
+            {
+                RenderUtils.renderCircleBlockFakeOutlines(entry.getPositions(), PositionUtils.ALL_DIRECTIONS,
                                                           entry.getTest(), this.renderType,
                                                           this.layerRange, this.colorLines, 0,
                                                           cameraPos, this.glLineWidth, builder);
-                }
             }
         }
 

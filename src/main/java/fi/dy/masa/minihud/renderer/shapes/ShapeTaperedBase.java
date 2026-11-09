@@ -236,7 +236,7 @@ public abstract class ShapeTaperedBase extends ShapeBase
 			fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxSidesBatchedQuads(this.origin, cameraPos.toVanilla(), this.color, 0.001, builder);
 		}
 
-		this.renderShapeGeometry(cameraPos, builder, false);
+		this.renderShapeGeometry(cameraPos, builder, false, this.glLineWidth);
 
 		try
 		{
@@ -262,19 +262,22 @@ public abstract class ShapeTaperedBase extends ShapeBase
 
 	private void renderOutlines(Vec3d cameraPos, Minecraft mc, ProfilerFiller profiler)
 	{
-		if (mc.level == null || mc.player == null || !this.renderLines) return;
+		if (mc.level == null || mc.player == null || !this.renderLines)
+		{
+			return;
+		}
 
 		String shapeName = this.type.name().toLowerCase();
 		profiler.push(shapeName + "_outlines");
 		RenderObjectVbo ctx = this.renderObjects.get(1);
-		BufferBuilder builder = ctx.start(() -> Reference.MOD_ID+":"+shapeName+"/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+		BufferBuilder builder = ctx.start(() -> Reference.MOD_ID+":"+shapeName+"/outlines", this.renderThroughShape ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4, 0);
 
 		if (this.shouldRenderCenterBlock())
 		{
-			fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.origin, cameraPos.toVanilla(), this.colorLines, 0.001, this.glLineWidth, builder);
+			fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(this.origin, cameraPos.toVanilla(), this.colorLines, 0.001, this.glLineWidth, builder);
 		}
 
-		this.renderShapeGeometry(cameraPos, builder, true);
+		this.renderShapeGeometry(cameraPos, builder, true, this.glLineWidth);
 
 		try
 		{
@@ -293,7 +296,7 @@ public abstract class ShapeTaperedBase extends ShapeBase
 		profiler.pop();
 	}
 
-	private void renderShapeGeometry(Vec3d cameraPos, BufferBuilder builder, boolean isOutline)
+	private void renderShapeGeometry(Vec3d cameraPos, BufferBuilder builder, boolean isOutline, float lineWidth)
 	{
 		List<BlockPos> blocks = this.generateShapeBlocks();
 		LongOpenHashSet positions = new LongOpenHashSet(blocks.size());
@@ -308,7 +311,7 @@ public abstract class ShapeTaperedBase extends ShapeBase
 
 		if (isOutline)
 		{
-			RenderUtils.renderCircleBlockOutlines(positions, PositionUtils.ALL_DIRECTIONS, dummyTest, this.renderType, this.layerRange, this.colorLines, expand, cameraPos, this.glLineWidth, builder);
+			RenderUtils.renderCircleBlockFakeOutlines(positions, PositionUtils.ALL_DIRECTIONS, dummyTest, this.renderType, this.layerRange, this.colorLines, expand, cameraPos, lineWidth, builder);
 		}
 		else
 		{

@@ -199,10 +199,7 @@ public class OverlayRendererBeaconRange extends BaseBlockRangeOverlay<BeaconBloc
 
     private void renderOutlines(Level world, Vec3d cameraPos, Minecraft mc, ProfilerFiller profiler)
     {
-        if (mc.level == null || mc.player == null)
-        {
-            return;
-        }
+        if (mc.level == null || mc.player == null) { return; }
 
         final double camX = cameraPos.x;
         final double camY = cameraPos.y;
@@ -210,7 +207,7 @@ public class OverlayRendererBeaconRange extends BaseBlockRangeOverlay<BeaconBloc
 
         profiler.push("beacon_outlines");
         RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:beacon/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+        BufferBuilder builder = ctx.start(() -> "minihud:beacon/outlines", this.renderThrough ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4, 0);
 
         this.positions.forEach(
                 (pos, level) ->
@@ -228,7 +225,7 @@ public class OverlayRendererBeaconRange extends BaseBlockRangeOverlay<BeaconBloc
             final double maxY = this.getTopYOverTerrain(world, pos, range);
             final double maxZ = z + range + 1;
 
-            fi.dy.masa.malilib.render.RenderUtils.drawBoxAllEdgesBatchedLines((float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ, color, this.glLineWidth, builder);
+            fi.dy.masa.malilib.render.RenderUtils.drawBoxAllEdgesBatchedFakeLines((float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ, color, this.glLineWidth, builder);
         });
 
         try
