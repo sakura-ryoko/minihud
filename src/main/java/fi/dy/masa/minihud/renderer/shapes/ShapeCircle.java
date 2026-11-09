@@ -117,11 +117,11 @@ public class ShapeCircle extends ShapeCircleBase
 
         profiler.push("circle_outlines");
         RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:circle/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH);
+        BufferBuilder builder = ctx.start(() -> "minihud:circle/outlines", this.renderThroughShape ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4);
 
         if (this.shouldRenderCenterBlock())
         {
-            fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.getCenterBlock(), cameraPos, this.colorLines, 0.001, this.glLineWidth, builder);
+            fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(this.getCenterBlock(), cameraPos, this.colorLines, 0.001, this.glLineWidth, builder);
         }
 
         this.renderCircleShapeOutlines(cameraPos, this.glLineWidth, builder);
@@ -249,7 +249,7 @@ public class ShapeCircle extends ShapeCircleBase
                     SphereUtils.buildSphereShellToStrips(positions, axis, test, this.renderType, this.layerRange);
             List<SideQuad> quads = buildStripsToQuadsForCircle(strips, this.mainAxis, this.height);
 
-            RenderUtils.renderQuadLines(quads, this.colorLines, expand, cameraPos, lineWidth, builder);
+            RenderUtils.renderQuadFakeLines(quads, this.colorLines, expand, cameraPos, lineWidth, builder);
         }
         else
         {
@@ -275,8 +275,9 @@ public class ShapeCircle extends ShapeCircleBase
             }
 
             Direction[] sides = this.getSides();
-            RenderUtils.renderCircleBlockOutlines(positions, sides, test, this.renderType, this.layerRange,
-                                                  this.colorLines, expand, cameraPos, lineWidth, builder);
+
+            RenderUtils.renderCircleBlockFakeOutlines(positions, sides, test, this.renderType, this.layerRange,
+                                                      this.colorLines, expand, cameraPos, lineWidth, builder);
         }
     }
 

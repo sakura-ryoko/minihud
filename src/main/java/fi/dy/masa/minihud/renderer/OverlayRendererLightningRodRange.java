@@ -91,6 +91,7 @@ public class OverlayRendererLightningRodRange extends OverlayRendererBase
 		this.layerRange = new LayerRange(null);
 		this.combineQuads = Configs.Generic.LIGHTNING_ROD_RANGE_OVERLAY_COMBINE_QUADS.getBooleanValue();
 		this.useCulling = false;
+		this.renderThrough = false;
 	}
 
 	@Override
@@ -745,7 +746,7 @@ public class OverlayRendererLightningRodRange extends OverlayRendererBase
 					MaLiLibPipelines.MINIHUD_SHAPE_OFFSET_NO_CULL);
 			this.outlineVbo = new RenderObjectVbo(
 					() -> name + "/Outline",
-					MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH);
+					MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4);
 		}
 
 		/**
@@ -764,15 +765,8 @@ public class OverlayRendererLightningRodRange extends OverlayRendererBase
 		                      LayerRange layerRange, Color4f attractionColor, Color4f damageColor,
 		                      float lineWidth)
 		{
-			if (!this.isEligible)
-			{
-				return;
-			}
-
-			if (!this.needsVboRebuild)
-			{
-				return;
-			}
+			if (!this.isEligible) { return; }
+			if (!this.needsVboRebuild) { return; }
 
 			// Calculate rod coordinates once (used by damage box and outline)
 			double rodX = this.pos.getX() + 0.5 - cameraPos.x;
@@ -782,6 +776,7 @@ public class OverlayRendererLightningRodRange extends OverlayRendererBase
 			// Build attraction zone VBO (only if sphere data is ready)
 			if (!this.positions.isEmpty() && this.test != null)
 			{
+				// MINIHUD_SHAPE_OFFSET_NO_CULL
 				BufferBuilder builder = this.attractionVbo.start(
 						() -> "attraction", MaLiLibPipelines.MINIHUD_SHAPE_OFFSET_NO_CULL);
 
@@ -817,6 +812,7 @@ public class OverlayRendererLightningRodRange extends OverlayRendererBase
 			}
 
 			// Build damage zone VBO (always - doesn't need sphere data)
+			// MINIHUD_SHAPE_OFFSET_NO_CULL
 			BufferBuilder builder = this.damageVbo.start(
 					() -> "damage", MaLiLibPipelines.MINIHUD_SHAPE_OFFSET_NO_CULL);
 
@@ -850,26 +846,26 @@ public class OverlayRendererLightningRodRange extends OverlayRendererBase
 
 			// Build outline VBO
 			builder = this.outlineVbo.start(
-					() -> "outline", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH);
+					() -> "outline", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4);
 
 			// Add sphere outlines only if data is ready
 			if (!this.positions.isEmpty() && this.test != null)
 			{
 				if (combineQuads)
 				{
-					RenderUtils.renderQuadLines(this.quads, attractionColor,
-					                            0, cameraPos, lineWidth, builder);
+					RenderUtils.renderQuadFakeLines(this.quads, attractionColor,
+					                                0, cameraPos, lineWidth, builder);
 				}
 				else
 				{
-					RenderUtils.renderCircleBlockOutlines(this.positions,
-					                                      PositionUtils.ALL_DIRECTIONS, this.test, renderType, layerRange,
-					                                      attractionColor, 0, cameraPos, lineWidth, builder);
+					RenderUtils.renderCircleBlockFakeOutlines(this.positions,
+					                                          PositionUtils.ALL_DIRECTIONS, this.test, renderType, layerRange,
+					                                          attractionColor, 0, cameraPos, lineWidth, builder);
 				}
 			}
 
 			// Add damage zone box outline (always - doesn't need sphere data)
-			fi.dy.masa.malilib.render.RenderUtils.drawBoxAllEdgesBatchedLines(
+			fi.dy.masa.malilib.render.RenderUtils.drawBoxAllEdgesBatchedFakeLines(
 					(float) (rodX - DAMAGE_ZONE_HORIZONTAL_RADIUS),
 					(float) (rodY + DAMAGE_ZONE_VERTICAL_MIN),
 					(float) (rodZ - DAMAGE_ZONE_HORIZONTAL_RADIUS),
