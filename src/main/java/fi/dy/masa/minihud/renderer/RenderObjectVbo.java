@@ -99,6 +99,11 @@ public class RenderObjectVbo
 
     public BufferBuilder start(Supplier<String> name, @Nonnull RenderPipeline shader, final int formatIndex)
     {
+        return this.start(name, shader, formatIndex, 4);
+    }
+
+    public BufferBuilder start(Supplier<String> name, @Nonnull RenderPipeline shader, final int formatIndex, final int initialVertexCapacity)
+    {
 	    this.reset();
 	    this.name = name;
 	    this.format = shader.getVertexFormatBinding(formatIndex);
@@ -107,7 +112,7 @@ public class RenderObjectVbo
 		    throw new IllegalArgumentException("Invalid Vertex binding format index: "+formatIndex);
 	    }
 	    this.topology = shader.getPrimitiveTopology();
-	    this.alloc = new ByteBufferBuilder(this.format.getVertexSize() * 4);
+	    this.alloc = new ByteBufferBuilder(this.format.getVertexSize() * initialVertexCapacity);
 	    this.builder = new BufferBuilder(this.alloc, this.topology, this.format);
 	    this.shapeIndex = RenderSystem.getSequentialBuffer(this.topology);
 	    this.indexType = this.shapeIndex.type();

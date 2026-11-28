@@ -38,7 +38,6 @@ import fi.dy.masa.minihud.MiniHUD;
 import fi.dy.masa.minihud.Reference;
 import fi.dy.masa.minihud.config.Configs;
 import fi.dy.masa.minihud.config.RendererToggle;
-import fi.dy.masa.minihud.mixin.render.IMixinByteBufferBuilder;
 import fi.dy.masa.minihud.renderer.shapes.ShapeManager;
 import fi.dy.masa.minihud.renderer.shapes.ShapeSpawnSphere;
 import fi.dy.masa.minihud.util.*;
@@ -47,6 +46,10 @@ public class OverlayRendererLightLevel extends OverlayRendererBase
 {
     public static final OverlayRendererLightLevel INSTANCE = new OverlayRendererLightLevel();
     private static final Identifier TEXTURE_NUMBERS = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/misc/light_level_numbers.png");
+    // This should match the amount of addVertex calls in renderLightLevelCross.
+    private static final int MARKER_VERTICES_CROSS = 4;
+    // This should match the amount of addVertex calls in renderLightLevelSquare.
+    private static final int MARKER_VERTICES_SQUARE = 8;
 
     private final Timer timer;
     private final LightLevelChunkInfo.Map lightInfos;
@@ -303,20 +306,17 @@ public class OverlayRendererLightLevel extends OverlayRendererBase
         int safeThreshold = Configs.Generic.LIGHT_LEVEL_THRESHOLD_SAFE.getIntegerValue();
         int dimThreshold = Configs.Generic.LIGHT_LEVEL_THRESHOLD_DIM.getIntegerValue();
 
-        RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:light_level/outlines", this.renderThrough ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
-        // According to spark, this saves ~10% cpu time by setting initial ByteBufferBuilder capacity.
-        // If anything breaks, this can be safely commented out from here to ensureCapacity.
+        // According to spark, this saves ~10% cpu time by specifying initial vertex capacity.
         Predicate<Integer> blockLightCondition = b -> condition.shouldRender(b, dimThreshold, safeThreshold);
         int marks = this.ignoreRange
                 ? this.lightInfos.countAllMarks(blockLightCondition)
                 : this.lightInfos.countMarks(cameraPos, Configs.Generic.LIGHT_LEVEL_RANGE.getIntegerValue(), blockLightCondition);
-        int vertexPerMark = markerMode == LightLevelMarkerMode.SQUARE ? 8 : 4;
+        int vertexPerMark = markerMode == LightLevelMarkerMode.SQUARE ? MARKER_VERTICES_SQUARE : MARKER_VERTICES_CROSS;
         // vertices limits at 16777215, see BufferBuilder#beginVertex
-        // These shouldn't be critical if any of these value changed in the future. Except some wasted memory.
         int vertexCount = Math.min(marks * vertexPerMark, 16777215);
-        int bufferSize = vertexCount * ctx.getSelectedVertexFormat().getVertexSize();
-        ((IMixinByteBufferBuilder) ctx.getAlloc()).minihud_ensureCapacity(bufferSize);
+
+        RenderObjectVbo ctx = this.renderObjects.get(1);
+        BufferBuilder builder = ctx.start(() -> "minihud:light_level/outlines", this.renderThrough ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0, vertexCount);
 
 
         if (markerMode == LightLevelMarkerMode.SQUARE)
@@ -478,7 +478,7 @@ public class OverlayRendererLightLevel extends OverlayRendererBase
 
                 totalVertices += renderer.render((float) x, (float) y, (float) z, color, (float) offset1, (float) offset2, lineWidth, buffer);
                 // vertices limits at 16777215, see BufferBuilder#beginVertex
-                if (totalVertices > 16777200)
+                if (totalVertices > 16777215 - Math.max(MARKER_VERTICES_CROSS, MARKER_VERTICES_SQUARE))
                 {
                     return;
                 }
@@ -600,7 +600,7 @@ public class OverlayRendererLightLevel extends OverlayRendererBase
         buffer.addVertex(x + offset1, y, z + offset2).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
         buffer.addVertex(x + offset2, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
 
-        return 4;
+        return MARKER_VERTICES_CROSS;
     }
 
     private int renderLightLevelSquare(float x, float y, float z, Color4f color, float offset1, float offset2, float lineWidth, BufferBuilder buffer)
@@ -619,7 +619,7 @@ public class OverlayRendererLightLevel extends OverlayRendererBase
         buffer.addVertex(x + offset2, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
         buffer.addVertex(x + offset1, y, z + offset1).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
 
-        return 8;
+        return MARKER_VERTICES_SQUARE;
     }
 
     private void updateLightLevels(Level world, BlockPos center)

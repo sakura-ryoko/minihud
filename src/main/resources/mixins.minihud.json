@@ -41,7 +41,6 @@
         "hud.MixinSubtitleOverlay",
         "network.MixinClientPacketListener",
         "network.MixinMultiPlayerGameMode",
-        "render.IMixinByteBufferBuilder",
         "render.IMixinLevelExtractor",
         "render.IMixinLevelRenderer",
         "render.MixinLevelExtractor",
