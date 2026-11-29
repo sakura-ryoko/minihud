@@ -320,7 +320,7 @@ public class HudDataManager implements IClientTickHandler
         if (!this.worldSpawn.equals(spawn))
         {
             OverlayRendererSpawnChunks.INSTANCE_REAL.setNeedsUpdate();
-            MiniHUD.debugLog("HudDataStorage#setWorldSpawn(): set world spawn [{}] -> [{}]", this.getWorldSpawnAsString(), this.getWorldSpawnAsString(spawn));
+            MiniHUD.debugLog("HudDataStorage#setWorldSpawn(): set world spawn {} -> {}", this.getWorldSpawnAsString(), this.getWorldSpawnAsString(spawn));
         }
         this.worldSpawn = spawn;
         this.worldSpawnValid = true;
@@ -579,9 +579,12 @@ public class HudDataManager implements IClientTickHandler
 
     public void onHudDataSyncToggled(ConfigBoolean config)
     {
-        if (config.getBooleanValue())
+        if (config.getBooleanValue() && !config.getLastBooleanValue())
         {
-            this.reset(true);
+            this.reset(false);
+            HANDLER.reset(this.getNetworkChannel());
+            this.servuxServer = false;
+            this.lastMetaRequestTime = 0L;
         }
     }
 
@@ -592,7 +595,6 @@ public class HudDataManager implements IClientTickHandler
             if (Configs.Generic.HUD_DATA_SYNC.getBooleanValue() &&
                 HANDLER.isPlayRegistered(HANDLER.getPayloadChannel()))
             {
-                MiniHUD.LOGGER.warn("REQUEST METADATA");
                 CompoundData nbt = new CompoundData();
                 nbt.putInt("version", ServuxHudPacket.PROTOCOL_VERSION);
                 HANDLER.encodeClientData(ServuxHudPacket.MetadataRequest(nbt));
