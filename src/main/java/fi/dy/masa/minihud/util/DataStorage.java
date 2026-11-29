@@ -464,15 +464,12 @@ public class DataStorage
     {
         final boolean hasServux = this.hasServuxServer();
 
-        if (config.getBooleanValue())
+        if (config.getBooleanValue() && !config.getLastBooleanValue())
         {
             HANDLER.reset(this.getNetworkChannel());
             this.servuxServer = false;
             this.structureDataTimeout = 30 * 20;
             this.lastMetaRequestTime = 0L;
-
-            // Preserves other values; such as Integrated Server state
-            this.reset(false);
         }
 
         if (hasServux && !config.getBooleanValue())
