@@ -840,23 +840,42 @@ public class OverlayRendererLightningRodRange extends OverlayRendererBase
 				}
 			}
 
+			final boolean useFakeLines = lineWidth > 1.0f;
+
 			// Build outline VBO
 			builder = this.outlineVbo.start(
-					() -> "outline", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+					() -> "outline", useFakeLines ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
 
 			// Add sphere outlines only if data is ready
 			if (!this.positions.isEmpty() && this.test != null)
 			{
 				if (combineQuads)
 				{
-					RenderUtils.renderQuadLines(this.quads, attractionColor,
-					                            0, cameraPos, lineWidth, builder);
+					if (useFakeLines)
+					{
+						RenderUtils.renderQuadLines(this.quads, attractionColor,
+						                            0, cameraPos, lineWidth, builder);
+					}
+					else
+					{
+						RenderUtils.renderQuadFakeLines(this.quads, attractionColor,
+						                                0, cameraPos, lineWidth, builder);
+					}
 				}
 				else
 				{
-					RenderUtils.renderCircleBlockOutlines(this.positions,
-					                                      PositionUtils.ALL_DIRECTIONS, this.test, renderType, layerRange,
-					                                      attractionColor, 0, cameraPos, lineWidth, builder);
+					if (useFakeLines)
+					{
+						RenderUtils.renderCircleBlockFakeOutlines(this.positions,
+						                                          PositionUtils.ALL_DIRECTIONS, this.test, renderType, layerRange,
+						                                          attractionColor, 0, cameraPos, lineWidth, builder);
+					}
+					else
+					{
+						RenderUtils.renderCircleBlockOutlines(this.positions,
+						                                      PositionUtils.ALL_DIRECTIONS, this.test, renderType, layerRange,
+						                                      attractionColor, 0, cameraPos, lineWidth, builder);
+					}
 				}
 			}
 

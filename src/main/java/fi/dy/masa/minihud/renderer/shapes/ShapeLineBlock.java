@@ -198,9 +198,10 @@ public class ShapeLineBlock extends ShapeBlocky
             return;
         }
 
+        final boolean useFakeLines = this.glLineWidth > 1.0f;
         profiler.push("line_block_outlines");
         RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:line_block/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+        BufferBuilder builder = ctx.start(() -> "minihud:line_block/outlines", useFakeLines ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
 
         this.renderLineShapeLines(cameraPos, this.glLineWidth, builder);
 
@@ -335,6 +336,7 @@ public class ShapeLineBlock extends ShapeBlocky
 										float lineWidth,
                                         BufferBuilder builder)
     {
+        final boolean useFakeLines = lineWidth > 1.0f;
         final double maxDist = 30000;
 
         if (this.effectiveEndPos.getDistanceTo(this.effectiveStartPos) > maxDist)
@@ -348,7 +350,14 @@ public class ShapeLineBlock extends ShapeBlocky
 
         if (this.shouldRenderCenterBlock())
         {
-            fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.getMidpoint(), cameraPos.toVanilla(), this.colorLines, 0.001, lineWidth, builder);
+            if (useFakeLines)
+            {
+                fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(this.getMidpoint(), cameraPos.toVanilla(), this.colorLines, 0.001, lineWidth, builder);
+            }
+            else
+            {
+                fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.getMidpoint(), cameraPos.toVanilla(), this.colorLines, 0.001, lineWidth, builder);
+            }
         }
 
         tracer.iterateAllPositions(this.getLinePositionCollector(positions));
@@ -356,11 +365,26 @@ public class ShapeLineBlock extends ShapeBlocky
         if (this.getCombineQuads())
         {
             Long2ObjectOpenHashMap<SideQuad> strips = this.buildPositionsToStrips(positions, this.layerRange);
-            RenderUtils.renderQuadLines(strips.values(), this.colorLines, expand, cameraPos, lineWidth, builder);
+
+            if (useFakeLines)
+            {
+                RenderUtils.renderQuadFakeLines(strips.values(), this.colorLines, expand, cameraPos, lineWidth, builder);
+            }
+            else
+            {
+                RenderUtils.renderQuadLines(strips.values(), this.colorLines, expand, cameraPos, lineWidth, builder);
+            }
         }
         else
         {
-            RenderUtils.renderBlockPositionOutlines(positions, this.layerRange, this.colorLines, expand, cameraPos, lineWidth, builder);
+            if (useFakeLines)
+            {
+                RenderUtils.renderBlockPositionFakeOutlines(positions, this.layerRange, this.colorLines, expand, cameraPos, lineWidth, builder);
+            }
+            else
+            {
+                RenderUtils.renderBlockPositionOutlines(positions, this.layerRange, this.colorLines, expand, cameraPos, lineWidth, builder);
+            }
         }
     }
 

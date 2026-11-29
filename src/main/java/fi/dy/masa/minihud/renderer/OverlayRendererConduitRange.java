@@ -265,9 +265,11 @@ public class OverlayRendererConduitRange extends BaseBlockRangeOverlay<ConduitBl
             return;
         }
 
+        final boolean useFakeLines = this.glLineWidth > 1.0f;
+
         profiler.push("conduit_outlines");
         RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:conduit/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+        BufferBuilder builder = ctx.start(() -> "minihud:conduit/outlines", useFakeLines ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
 
         synchronized (this.conduits)
         {
@@ -278,14 +280,31 @@ public class OverlayRendererConduitRange extends BaseBlockRangeOverlay<ConduitBl
 
                 if (this.combineQuads)
                 {
-                    RenderUtils.renderQuadLines(entry.getQuads(), this.colorLines, 0, cameraPos, this.glLineWidth, builder);
+                    if (useFakeLines)
+                    {
+                        RenderUtils.renderQuadFakeLines(entry.getQuads(), this.colorLines, 0, cameraPos, this.glLineWidth, builder);
+                    }
+                    else
+                    {
+                        RenderUtils.renderQuadLines(entry.getQuads(), this.colorLines, 0, cameraPos, this.glLineWidth, builder);
+                    }
                 }
                 else
                 {
-                    RenderUtils.renderCircleBlockOutlines(entry.getPositions(), PositionUtils.ALL_DIRECTIONS,
-                                                          entry.getTest(), this.renderType,
-                                                          this.layerRange, this.colorLines, 0,
-                                                          cameraPos, this.glLineWidth, builder);
+                    if (useFakeLines)
+                    {
+                        RenderUtils.renderCircleBlockFakeOutlines(entry.getPositions(), PositionUtils.ALL_DIRECTIONS,
+                                                                  entry.getTest(), this.renderType,
+                                                                  this.layerRange, this.colorLines, 0,
+                                                                  cameraPos, this.glLineWidth, builder);
+                    }
+                    else
+                    {
+                        RenderUtils.renderCircleBlockOutlines(entry.getPositions(), PositionUtils.ALL_DIRECTIONS,
+                                                              entry.getTest(), this.renderType,
+                                                              this.layerRange, this.colorLines, 0,
+                                                              cameraPos, this.glLineWidth, builder);
+                    }
                 }
             }
         }

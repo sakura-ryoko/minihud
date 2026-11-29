@@ -115,13 +115,21 @@ public class ShapeRhombus extends ShapeCircleBase
 			return;
 		}
 
+		final boolean useFakeLines = this.glLineWidth > 1.0f;
 		profiler.push("rhombus_outlines");
 		RenderObjectVbo ctx = this.renderObjects.get(1);
-		BufferBuilder builder = ctx.start(() -> "minihud:rhombus/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+		BufferBuilder builder = ctx.start(() -> "minihud:rhombus/outlines", useFakeLines ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
 
 		if (this.shouldRenderCenterBlock())
 		{
-			fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.getCenterBlock(), cameraPos.toVanilla(), this.colorLines, 0.001, this.glLineWidth, builder);
+			if (useFakeLines)
+			{
+				fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(this.getCenterBlock(), cameraPos.toVanilla(), this.colorLines, 0.001, this.glLineWidth, builder);
+			}
+			else
+			{
+				fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.getCenterBlock(), cameraPos.toVanilla(), this.colorLines, 0.001, this.glLineWidth, builder);
+			}
 		}
 
 		this.renderRhombusShapeOutlines(cameraPos, this.glLineWidth, builder);
@@ -220,8 +228,9 @@ public class ShapeRhombus extends ShapeCircleBase
 		}
 	}
 
-	private void renderRhombusShapeOutlines(Vec3d cameraPos, float glLineWidth, BufferBuilder builder)
+	private void renderRhombusShapeOutlines(Vec3d cameraPos, float lineWidth, BufferBuilder builder)
 	{
+		final boolean useFakeLines = lineWidth > 1.0f;
 		LongOpenHashSet positions = new LongOpenHashSet();
 		Consumer<BlockPos.MutableBlockPos> positionConsumer = this.getPositionCollector(positions);
 		SphereUtils.RingPositionTest test = this::isPositionOnOrInsideRhombus;
@@ -247,7 +256,14 @@ public class ShapeRhombus extends ShapeCircleBase
 					SphereUtils.buildSphereShellToStrips(positions, axis, test, this.renderType, this.layerRange);
 			List<SideQuad> quads = ShapeCircle.buildStripsToQuadsForCircle(strips, this.mainAxis, this.height);
 
-			RenderUtils.renderQuadLines(quads, this.colorLines, expand, cameraPos, glLineWidth, builder);
+			if (useFakeLines)
+			{
+				RenderUtils.renderQuadFakeLines(quads, this.colorLines, expand, cameraPos, lineWidth, builder);
+			}
+			else
+			{
+				RenderUtils.renderQuadLines(quads, this.colorLines, expand, cameraPos, lineWidth, builder);
+			}
 		}
 		else
 		{
@@ -273,8 +289,17 @@ public class ShapeRhombus extends ShapeCircleBase
 			}
 
 			Direction[] sides = this.getSides();
-			RenderUtils.renderCircleBlockOutlines(positions, sides, test, this.renderType, this.layerRange,
-			                                      this.colorLines, expand, cameraPos, glLineWidth, builder);
+
+			if (useFakeLines)
+			{
+				RenderUtils.renderCircleBlockFakeOutlines(positions, sides, test, this.renderType, this.layerRange,
+				                                          this.colorLines, expand, cameraPos, lineWidth, builder);
+			}
+			else
+			{
+				RenderUtils.renderCircleBlockOutlines(positions, sides, test, this.renderType, this.layerRange,
+				                                      this.colorLines, expand, cameraPos, lineWidth, builder);
+			}
 		}
 	}
 

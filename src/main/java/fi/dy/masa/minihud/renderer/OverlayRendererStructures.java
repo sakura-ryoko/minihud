@@ -180,9 +180,18 @@ public class OverlayRendererStructures extends OverlayRendererBase
 			return;
 		}
 
+		final boolean useFakeLines = this.glLineWidth > 1.0f;
 		profiler.push("structure_main_outlines");
 		RenderObjectVbo ctx = this.renderObjects.get(2);
-		BufferBuilder builder = ctx.start(() -> "minihud:structure/main_outlines", this.renderThrough ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+		BufferBuilder builder = ctx.start(() -> "minihud:structure/main_outlines",
+										  useFakeLines
+										  ? this.renderThrough
+										    ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH
+										    : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH
+										  : this.renderThrough
+										    ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
+										    : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH,
+		                                  0);
 
 		for (StructureData structure : this.structures)
 		{
@@ -196,7 +205,14 @@ public class OverlayRendererStructures extends OverlayRendererBase
 
 			IntBoundingBox bb = structure.getBoundingBox();
 
-			RenderUtils.drawBoxOutlines(bb, cameraPos, mainColor, this.glLineWidth, builder);
+			if (useFakeLines)
+			{
+				RenderUtils.drawBoxFakeOutlines(bb, cameraPos, mainColor, this.glLineWidth, builder);
+			}
+			else
+			{
+				RenderUtils.drawBoxOutlines(bb, cameraPos, mainColor, this.glLineWidth, builder);
+			}
 		}
 
 		try
@@ -283,9 +299,18 @@ public class OverlayRendererStructures extends OverlayRendererBase
 			return;
 		}
 
+		final boolean useFakeLines = this.glLineWidth > 1.0f;
 		profiler.push("structure_component_outlines");
 		RenderObjectVbo ctx = this.renderObjects.get(3);
-		BufferBuilder builder = ctx.start(() -> "minihud:structure/component_outlines", this.renderThrough ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+		BufferBuilder builder = ctx.start(() -> "minihud:structure/component_outlines",
+		                                  useFakeLines
+		                                  ? this.renderThrough
+		                                    ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH
+		                                    : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH
+		                                  : this.renderThrough
+		                                    ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
+		                                    : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH,
+		                                  0);
 
 		for (StructureData structure : this.structures)
 		{
@@ -305,7 +330,14 @@ public class OverlayRendererStructures extends OverlayRendererBase
 				{
 					for (IntBoundingBox bb : components)
 					{
-						RenderUtils.drawBoxOutlines(bb, cameraPos, componentColor, this.glLineWidth, builder);
+						if (useFakeLines)
+						{
+							RenderUtils.drawBoxFakeOutlines(bb, cameraPos, componentColor, this.glLineWidth, builder);
+						}
+						else
+						{
+							RenderUtils.drawBoxOutlines(bb, cameraPos, componentColor, this.glLineWidth, builder);
+						}
 					}
 				}
 			}

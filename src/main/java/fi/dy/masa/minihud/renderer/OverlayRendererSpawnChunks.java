@@ -320,32 +320,68 @@ public class OverlayRendererSpawnChunks extends OverlayRendererBase implements A
 	    colorLazy = Color4f.fromColor(colorLazy, 0xFF);
 	    colorOuter = Color4f.fromColor(colorOuter, 0xFF);
 
-		final float lineWidth = 3.0f;
-		this.glLineWidth = lineWidth;
+//		final float lineWidth = 2.0f;
+//		this.glLineWidth = lineWidth;
+	    final boolean useFakeLines = this.glLineWidth > 1.0f;       // I know, but it should probably be configurable later TODO
 
 		RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:spawn_chunk/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+        BufferBuilder builder = ctx.start(() -> "minihud:spawn_chunk/outlines", useFakeLines ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
 
         // The SpawnPos box looks better with white outlines.  You can't really see the `colorEntity` value
-        fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.center, cameraPos.toVanilla(), Color4f.WHITE, 0.001, lineWidth, builder);
+	    if (useFakeLines)
+	    {
+		    fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(this.center, cameraPos.toVanilla(), Color4f.WHITE, 0.001, this.glLineWidth, builder);
+	    }
+		else
+	    {
+		    fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.center, cameraPos.toVanilla(), Color4f.WHITE, 0.001, this.glLineWidth, builder);
+	    }
 
 		if (this.isPlayerFollowing || HudDataManager.getInstance().isSpawnChunkRadiusKnown())
 		{
 			for (AABB entry : this.boxesBrown)
 			{
-				RenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, colorOuter, lineWidth, builder);
+				if (useFakeLines)
+				{
+					RenderUtils.renderWallFakeOutlines(entry, 16, 16, true, cameraPos, colorOuter, this.glLineWidth, builder);
+				}
+				else
+				{
+					RenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, colorOuter, this.glLineWidth, builder);
+				}
 			}
 			for (AABB entry : this.boxesRed)
 			{
-				RenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, colorLazy, lineWidth, builder);
+				if (useFakeLines)
+				{
+					RenderUtils.renderWallFakeOutlines(entry, 16, 16, true, cameraPos, colorLazy, this.glLineWidth, builder);
+				}
+				else
+				{
+					RenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, colorLazy, this.glLineWidth, builder);
+				}
 			}
 			for (AABB entry : this.boxesYellow)
 			{
-				RenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, colorRedstone, lineWidth, builder);
+				if (useFakeLines)
+				{
+					RenderUtils.renderWallFakeOutlines(entry, 16, 16, true, cameraPos, colorRedstone, this.glLineWidth, builder);
+				}
+				else
+				{
+					RenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, colorRedstone, this.glLineWidth, builder);
+				}
 			}
 			for (AABB entry : this.boxesGreen)
 			{
-				RenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, colorEntity, lineWidth, builder);
+				if (useFakeLines)
+				{
+					RenderUtils.renderWallFakeOutlines(entry, 16, 16, true, cameraPos, colorEntity, this.glLineWidth, builder);
+				}
+				else
+				{
+					RenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, colorEntity, this.glLineWidth, builder);
+				}
 			}
 		}
 

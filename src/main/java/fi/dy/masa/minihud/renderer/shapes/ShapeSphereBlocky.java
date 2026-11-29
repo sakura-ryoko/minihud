@@ -109,10 +109,10 @@ public class ShapeSphereBlocky extends ShapeCircleBase
             return;
         }
 
+        final boolean useFakeLines = this.glLineWidth > 1.0f;
         profiler.push("sphere_blocky_outlines");
-
         RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:sphere_blocky/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+        BufferBuilder builder = ctx.start(() -> "minihud:sphere_blocky/outlines", useFakeLines ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
 
         this.renderSphereShapeOutlines(cameraPos, this.glLineWidth, builder);
 
@@ -182,6 +182,7 @@ public class ShapeSphereBlocky extends ShapeCircleBase
 
     protected void renderSphereShapeOutlines(Vec3d cameraPos, float lineWidth, BufferBuilder builder)
     {
+        final boolean useFakeLines = lineWidth > 1.0f;
         SphereUtils.RingPositionTest test = this.getPositionTest();
         LongOpenHashSet positions = new LongOpenHashSet();
         Consumer<BlockPos.MutableBlockPos> positionConsumer = this.getPositionCollector(positions);
@@ -192,19 +193,42 @@ public class ShapeSphereBlocky extends ShapeCircleBase
 
         if (this.shouldRenderCenterBlock())
         {
-            fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(centerPos, cameraPos.toVanilla(), this.colorLines, 0.001, lineWidth, builder);
+            if (useFakeLines)
+            {
+                fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(centerPos, cameraPos.toVanilla(), this.colorLines, 0.001, lineWidth, builder);
+            }
+            else
+            {
+                fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(centerPos, cameraPos.toVanilla(), this.colorLines, 0.001, lineWidth, builder);
+            }
         }
 
         if (this.getCombineQuads())
         {
             List<SideQuad> quads = SphereUtils.buildSphereShellToQuads(positions, this.mainAxis.getAxis(),
                                                                        test, this.renderType, this.layerRange);
-            RenderUtils.renderQuadLines(quads, this.colorLines, expand, cameraPos, lineWidth, builder);
+
+            if (useFakeLines)
+            {
+                RenderUtils.renderQuadFakeLines(quads, this.colorLines, expand, cameraPos, lineWidth, builder);
+            }
+            else
+            {
+                RenderUtils.renderQuadLines(quads, this.colorLines, expand, cameraPos, lineWidth, builder);
+            }
         }
         else
         {
-            RenderUtils.renderCircleBlockOutlines(positions, PositionUtils.ALL_DIRECTIONS, test, this.renderType,
-                                                  this.layerRange, this.colorLines, expand, cameraPos, lineWidth, builder);
+            if (useFakeLines)
+            {
+                RenderUtils.renderCircleBlockFakeOutlines(positions, PositionUtils.ALL_DIRECTIONS, test, this.renderType,
+                                                          this.layerRange, this.colorLines, expand, cameraPos, lineWidth, builder);
+            }
+            else
+            {
+                RenderUtils.renderCircleBlockOutlines(positions, PositionUtils.ALL_DIRECTIONS, test, this.renderType,
+                                                      this.layerRange, this.colorLines, expand, cameraPos, lineWidth, builder);
+            }
         }
     }
 }
