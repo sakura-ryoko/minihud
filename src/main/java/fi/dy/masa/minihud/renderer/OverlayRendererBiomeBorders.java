@@ -217,25 +217,16 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
 
     private void renderOutlines(Vec3d cameraPos, Minecraft mc, ProfilerFiller profiler)
     {
-        final boolean useFakeLines = this.glLineWidth > 1.0f;
         double inset = 0.0001;
 
         profiler.push("biome_outlines");
         RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:biome/outlines", useFakeLines ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+        BufferBuilder builder = ctx.start(() -> "minihud:biome/outlines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4, 0);
 
         for (ColoredQuad quad : this.renderQuads)
         {
             Color4f color = Color4f.fromColor(this.getColor(quad.biomeId), 0xFF);
-
-            if (useFakeLines)
-            {
-                RenderUtils.renderBiomeBorderFakeLines(quad.start, quad.width, quad.height, quad.side, inset, color, cameraPos, this.glLineWidth, builder);
-            }
-            else
-            {
-                RenderUtils.renderBiomeBorderLines(quad.start, quad.width, quad.height, quad.side, inset, color, cameraPos, this.glLineWidth, builder);
-            }
+            RenderUtils.renderBiomeBorderFakeLines(quad.start, quad.width, quad.height, quad.side, inset, color, cameraPos, this.glLineWidth, builder);
         }
 
         try

@@ -115,21 +115,13 @@ public class ShapeSquare extends ShapeCircleBase
 			return;
 		}
 
-		final boolean useFakeLines = this.glLineWidth > 1.0f;
 		profiler.push("square_outlines");
 		RenderObjectVbo ctx = this.renderObjects.get(1);
-		BufferBuilder builder = ctx.start(() -> "minihud:square/outlines", useFakeLines ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+		BufferBuilder builder = ctx.start(() -> "minihud:square/outlines", this.renderThroughShape ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4, 0);
 
 		if (this.shouldRenderCenterBlock())
 		{
-			if (useFakeLines)
-			{
-				fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(this.getCenterBlock(), cameraPos.toVanilla(), this.colorLines, 0.001, this.glLineWidth, builder);
-			}
-			else
-			{
-				fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.getCenterBlock(), cameraPos.toVanilla(), this.colorLines, 0.001, this.glLineWidth, builder);
-			}
+			fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(this.getCenterBlock(), cameraPos.toVanilla(), this.colorLines, 0.001, this.glLineWidth, builder);
 		}
 
 		this.renderSquareShapeOutlines(cameraPos, this.glLineWidth, builder);
@@ -230,7 +222,6 @@ public class ShapeSquare extends ShapeCircleBase
 
 	private void renderSquareShapeOutlines(Vec3d cameraPos, float lineWidth, BufferBuilder builder)
 	{
-		final boolean useFakeLines = lineWidth > 1.0f;
 		LongOpenHashSet positions = new LongOpenHashSet();
 		Consumer<BlockPos.MutableBlockPos> positionConsumer = this.getPositionCollector(positions);
 		SphereUtils.RingPositionTest test = this::isPositionOnOrInsideSquare;
@@ -256,14 +247,7 @@ public class ShapeSquare extends ShapeCircleBase
 					SphereUtils.buildSphereShellToStrips(positions, axis, test, this.renderType, this.layerRange);
 			List<SideQuad> quads = ShapeCircle.buildStripsToQuadsForCircle(strips, this.mainAxis, this.height);
 
-			if (useFakeLines)
-			{
-				RenderUtils.renderQuadFakeLines(quads, this.colorLines, expand, cameraPos, lineWidth, builder);
-			}
-			else
-			{
-				RenderUtils.renderQuadLines(quads, this.colorLines, expand, cameraPos, lineWidth, builder);
-			}
+			RenderUtils.renderQuadFakeLines(quads, this.colorLines, expand, cameraPos, lineWidth, builder);
 		}
 		else
 		{
@@ -290,16 +274,8 @@ public class ShapeSquare extends ShapeCircleBase
 
 			Direction[] sides = this.getSides();
 
-			if (useFakeLines)
-			{
-				RenderUtils.renderCircleBlockFakeOutlines(positions, sides, test, this.renderType, this.layerRange,
-				                                          this.colorLines, expand, cameraPos, lineWidth, builder);
-			}
-			else
-			{
-				RenderUtils.renderCircleBlockOutlines(positions, sides, test, this.renderType, this.layerRange,
-				                                      this.colorLines, expand, cameraPos, lineWidth, builder);
-			}
+			RenderUtils.renderCircleBlockFakeOutlines(positions, sides, test, this.renderType, this.layerRange,
+			                                          this.colorLines, expand, cameraPos, lineWidth, builder);
 		}
 	}
 

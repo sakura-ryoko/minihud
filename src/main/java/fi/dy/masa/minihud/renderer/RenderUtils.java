@@ -100,6 +100,7 @@ public class RenderUtils
         bufferQuads.addVertex((float) (box.maxX - cx), (float) (box.maxY - cy), (float) (box.maxZ - cz)).setColor(color.r, color.g, color.b, color.a);
     }
 
+    @Deprecated
     public static void renderWallOutlines(
             AABB box,
             double lineIntervalH, double lineIntervalV,
@@ -238,6 +239,7 @@ public class RenderUtils
         fi.dy.masa.malilib.render.RenderUtils.drawBoxAllSidesBatchedQuads(minX, minY, minZ, maxX, maxY, maxZ, color, bufferQuads);
     }
 
+    @Deprecated
 	public static void drawBoxOutlines(IntBoundingBox bb, Vec3d cameraPos, Color4f color,
 									   float lineWidth,
 	                                   BufferBuilder bufferLines)
@@ -333,6 +335,7 @@ public class RenderUtils
         }
     }
 
+    @Deprecated
     public static void drawBlockSpaceSideBatchedLines(long posLong, Direction side,
                                                       Color4f color, double expand, Vec3d cameraPos,
 													  float lineWidth,
@@ -451,6 +454,7 @@ public class RenderUtils
         }
     }
 
+    @Deprecated
     public static void renderCircleBlockOutlines(LongOpenHashSet positions,
                                                  Direction[] sides,
                                                  SphereUtils.RingPositionTest test,
@@ -640,6 +644,7 @@ public class RenderUtils
         //System.out.printf("individual: rendered %d quads\n", count);
     }
 
+    @Deprecated
     public static void renderBlockPositionOutlines(LongOpenHashSet positions,
                                                    LayerRange range,
                                                    Color4f color,
@@ -814,6 +819,7 @@ public class RenderUtils
         }
     }
 
+    @Deprecated
     public static void renderQuadLines(Collection<SideQuad> quads, Color4f color, double expand, Vec3d cameraPos,
 									   float lineWidth,
                                        BufferBuilder buffer)
@@ -826,6 +832,7 @@ public class RenderUtils
         //System.out.printf("merged: rendered %d quads\n", quads.size());
     }
 
+    @Deprecated
     public static void renderInsetQuadLines(Vec3i minPos, int width, int height, Direction side,
                                             double inset, Color4f color, Vec3d cameraPos,
                                             float lineWidth,
@@ -834,6 +841,7 @@ public class RenderUtils
         renderInsetQuadLines(minPos.getX(), minPos.getY(), minPos.getZ(), width, height, side, inset, color, cameraPos, lineWidth, buffer);
     }
 
+    @Deprecated
     public static void renderInsetQuadLines(long minPos, int width, int height, Direction side,
                                             double inset, Color4f color, Vec3d cameraPos,
                                             float lineWidth,
@@ -847,6 +855,7 @@ public class RenderUtils
         renderInsetQuadLines(x, y, z, width, height, side, inset, color, cameraPos, lineWidth, buffer);
     }
 
+    @Deprecated
     public static void renderInsetQuadLines(int x, int y, int z, int width, int height, Direction side,
                                             double inset, Color4f color, Vec3d cameraPos,
                                             float lineWidth,
@@ -1030,6 +1039,7 @@ public class RenderUtils
         }
     }
 
+    @Deprecated
     public static void renderBiomeBorderLines(Vec3i minPos,
                                               int width,
                                               int height,
@@ -1150,6 +1160,10 @@ public class RenderUtils
             buffer.addVertex(minX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
             buffer.addVertex(minX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
 
+            // Line at the "end" of the quad
+            buffer.addVertex(maxX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+            buffer.addVertex(maxX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+
             for (int dz = 0; dz <= height; dz += 1)
             {
                 buffer.addVertex(minX, minY, minZ + dz).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
@@ -1161,6 +1175,10 @@ public class RenderUtils
             // Vertical line at the "start" end of the quad
             buffer.addVertex(minX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
             buffer.addVertex(minX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+            // Vertical line at the "end" of the quad
+            buffer.addVertex(maxX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+            buffer.addVertex(maxX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
 
             float nx = side.getAxis() == Direction.Axis.Z ? 1.0F : 0.0F;
             float nz = side.getAxis() == Direction.Axis.X ? 1.0F : 0.0F;

@@ -208,11 +208,10 @@ public class OverlayRendererSlimeChunks extends OverlayRendererBase
             return;
         }
 
-        final boolean useFakeLines = this.glLineWidth > 1.0f;
         final Color4f colorLines = Color4f.fromColor(Configs.Colors.SLIME_CHUNKS_OVERLAY_COLOR.getColor().getIntValue(), 0xFF);
         profiler.push("slime_chunk_outlines");
         RenderObjectVbo ctx = this.renderObjects.get(1);
-        BufferBuilder builder = ctx.start(() -> "minihud:slime_chunk/outlines", useFakeLines ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+        BufferBuilder builder = ctx.start(() -> "minihud:slime_chunk/outlines", this.renderThrough ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4, 0);
 
         for (AABB bb : this.slimeChunks)
         {
@@ -223,14 +222,7 @@ public class OverlayRendererSlimeChunks extends OverlayRendererBase
             float y2 = (float)(bb.maxY - cameraPos.y);
             float z2 = (float)(bb.maxZ - cameraPos.z);
 
-            if (useFakeLines)
-            {
-                fi.dy.masa.malilib.render.RenderUtils.drawBoxAllEdgesBatchedFakeLines(x1, y1, z1, x2, y2, z2, colorLines, this.glLineWidth, builder);
-            }
-            else
-            {
-                fi.dy.masa.malilib.render.RenderUtils.drawBoxAllEdgesBatchedLines(x1, y1, z1, x2, y2, z2, colorLines, this.glLineWidth, builder);
-            }
+            fi.dy.masa.malilib.render.RenderUtils.drawBoxAllEdgesBatchedFakeLines(x1, y1, z1, x2, y2, z2, colorLines, this.glLineWidth, builder);
         }
 
         try

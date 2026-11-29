@@ -85,7 +85,7 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
     protected void allocateBuffers()
     {
         this.clearBuffers();
-        this.renderObjects.add(new RenderObjectVbo(() -> this.getName()+" Lines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0));
+        this.renderObjects.add(new RenderObjectVbo(() -> this.getName()+" Lines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH, 0));
     }
 
     @Override
@@ -107,10 +107,9 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
         BlockGridMode mode = (BlockGridMode) Configs.Generic.BLOCK_GRID_OVERLAY_MODE.getOptionListValue();
         int radius = Configs.Generic.BLOCK_GRID_OVERLAY_RADIUS.getIntegerValue();
         Color4f color = Configs.Colors.BLOCK_GRID_OVERLAY_COLOR.getColor();
-        final boolean useFakeLines = this.glLineWidth > 1.0f;
 
         RenderObjectVbo ctx = this.renderObjects.getFirst();
-        BufferBuilder builder = ctx.start(() -> "minihud:block_grid/outlines", useFakeLines ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+        BufferBuilder builder = ctx.start(() -> "minihud:block_grid/outlines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH, 0);
 
         switch (mode)
         {
@@ -152,47 +151,8 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
     }
 
     protected void renderLinesAll(Vec3d cameraPos, BlockPos center, int radius, Color4f color,
-								  float lineWidth,
+                                  float lineWidth,
                                   BufferBuilder buffer)
-    {
-        final int startX = center.getX() - radius - MathUtils.floor(cameraPos.x);
-        final int startY = center.getY() - radius - MathUtils.floor(cameraPos.y);
-        final int startZ = center.getZ() - radius - MathUtils.floor(cameraPos.z);
-        final int endX = center.getX() + radius - MathUtils.ceil(cameraPos.x);
-        final int endY = center.getY() + radius - MathUtils.ceil(cameraPos.y);
-        final int endZ = center.getZ() + radius - MathUtils.ceil(cameraPos.z);
-
-        for (int x = startX; x <= endX; x++)
-        {
-            for (int y = startY; y <= endY; y++)
-            {
-                buffer.addVertex((float) x, (float) y, (float) startZ).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-                buffer.addVertex((float) x, (float) y, (float) endZ).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-            }
-        }
-
-        for (int x = startX; x <= endX; x++)
-        {
-            for (int z = startZ; z <= endZ; z++)
-            {
-                buffer.addVertex((float) x, (float) startY, (float) z).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-                buffer.addVertex((float) x, (float) endY, (float) z).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-            }
-        }
-
-        for (int z = startZ; z <= endZ; z++)
-        {
-            for (int y = startY; y <= endY; y++)
-            {
-                buffer.addVertex((float) startX, (float) y, (float) z).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-                buffer.addVertex((float) endX, (float) y, (float) z).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-            }
-        }
-    }
-
-    protected void renderFakeLinesAll(Vec3d cameraPos, BlockPos center, int radius, Color4f color,
-                                      float lineWidth,
-                                      BufferBuilder buffer)
     {
         final int startX = center.getX() - radius - MathUtils.floor(cameraPos.x);
         final int startY = center.getY() - radius - MathUtils.floor(cameraPos.y);
@@ -233,7 +193,6 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
                                      float lineWidth,
                                      BufferBuilder buffer)
     {
-        final boolean useFakeLines = lineWidth > 1.0f;
         final int startX = center.getX() - radius;
         final int startY = center.getY() - radius;
         final int startZ = center.getZ() - radius;
@@ -270,14 +229,7 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
 
                     if (!chunk.getBlockState(posMutable).isAir())
                     {
-                        if (useFakeLines)
-                        {
-                            fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(posMutable, cameraPos.toVanilla(), color, 0.001, lineWidth, buffer);
-                        }
-                        else
-                        {
-                            fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(posMutable, cameraPos.toVanilla(), color, 0.001, lineWidth, buffer);
-                        }
+                        fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(posMutable, cameraPos.toVanilla(), color, 0.001, lineWidth, buffer);
                     }
                 }
             }
@@ -288,7 +240,6 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
                                                float lineWidth,
                                                BufferBuilder buffer)
     {
-        final boolean useFakeLines = lineWidth > 1.0f;
         final int startX = center.getX() - radius;
         final int startY = center.getY() - radius;
         final int startZ = center.getZ() - radius;
@@ -330,15 +281,7 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
 
                             if (!chunk.getBlockState(posMutable2).isAir())
                             {
-                                if (useFakeLines)
-                                {
-                                    fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(posMutable, cameraPos.toVanilla(), color, 0.001, lineWidth, buffer);
-                                }
-                                else
-                                {
-                                    fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(posMutable, cameraPos.toVanilla(), color, 0.001, lineWidth, buffer);
-                                }
-
+                                fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(posMutable, cameraPos.toVanilla(), color, 0.001, lineWidth, buffer);
                                 break;
                             }
                         }
@@ -352,15 +295,7 @@ public class OverlayRendererBlockGrid extends OverlayRendererBase
 
                             if (!world.isEmptyBlock(posMutable2))
                             {
-                                if (useFakeLines)
-                                {
-                                    fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(posMutable, cameraPos.toVanilla(), color, 0.001, lineWidth, buffer);
-                                }
-                                else
-                                {
-                                    fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(posMutable, cameraPos.toVanilla(), color, 0.001, lineWidth, buffer);
-                                }
-
+                                fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(posMutable, cameraPos.toVanilla(), color, 0.001, lineWidth, buffer);
                                 break;
                             }
                         }
