@@ -44,7 +44,8 @@
         "render.IMixinLevelExtractor",
         "render.IMixinLevelRenderer",
         "render.MixinLevelExtractor",
-        "render.MixinLevelRenderer"
+        "render.MixinLevelRenderer",
+        "world.IMixinPalettedContainer"
     ],
     "server": [],
     "injectors": {
