@@ -75,24 +75,19 @@ public class Configs implements IConfigHandler
         public static final ConfigOptionList    DURATION_FORMAT_TYPE                = new ConfigOptionList("durationFormatType", DurationFormat.PRETTY).apply(GENERIC_KEY);
         public static final ConfigString        DURATION_FORMAT_STRING              = new ConfigString("durationFormatString", "HH:mm:ss.SSS").apply(GENERIC_KEY);
         public static final ConfigBoolean       DEBUG_MESSAGES                      = new ConfigBoolean("debugMessages", false).apply(GENERIC_KEY);
-        public static final ConfigFloat         DEFAULT_LINE_WIDTH                  = new ConfigFloat("defaultLineWidth", 1.6f, 0.5f, 10.0f).apply(GENERIC_KEY);
-        //public static final ConfigBoolean       DEBUG_RENDERER_PATH_MAX_DIST        = new ConfigBoolean("debugRendererPathFindingEnablePointWidth", true).apply(GENERIC_KEY);
+        public static final ConfigFloat         DEFAULT_LINE_WIDTH                  = new ConfigFloat("defaultLineWidth", 2.0f, 0.5f, 10.0f).apply(GENERIC_KEY);
         public static final ConfigBoolean       DONT_RESET_SEED_ON_DIMENSION_CHANGE = new ConfigBoolean("dontClearStoredSeedOnDimensionChange", true).apply(GENERIC_KEY);
         public static final ConfigBooleanHotkeyed ENTITY_DATA_SYNC                  = new ConfigBooleanHotkeyed("entityDataSync", false, "").apply(GENERIC_KEY);
         public static final ConfigBoolean       ENTITY_DATA_SYNC_BACKUP             = new ConfigBoolean("entityDataSyncBackup", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       ENTITY_DATA_SYNC_BACKUP_OPEN_TO_LAN = new ConfigBoolean("entityDataSyncBackupOpenToLan", false).apply(GENERIC_KEY);
         public static final ConfigFloat         ENTITY_DATA_SYNC_CACHE_REFRESH      = new ConfigFloat("entityDataSyncCacheRefresh", 0.25f, 0.05f, 1.0f).apply(GENERIC_KEY);
         public static final ConfigFloat         ENTITY_DATA_SYNC_CACHE_TIMEOUT      = new ConfigFloat("entityDataSyncCacheTimeout", 2.75f, 1.0f, 30.0f).apply(GENERIC_KEY);
-//        public static final ConfigBoolean       ENTITY_DATA_LOAD_NBT                = new ConfigBoolean("entityDataSyncLoadNbt", false).apply(GENERIC_KEY);
-        //public static final ConfigBoolean       FIX_VANILLA_DEBUG_RENDERERS         = new ConfigBoolean("enableVanillaDebugRendererFix", true).apply(GENERIC_KEY);
-//        public static final ConfigBoolean       FIX_VANILLA_DEBUG_RENDERER_THROUGH  = new ConfigBoolean("enableVanillaDebugRenderThroughFix", true).apply(GENERIC_KEY);
         public static final ConfigDouble        FONT_SCALE                          = new ConfigDouble("fontScale", 0.5, 0.01, 100.0).apply(GENERIC_KEY);
         public static final ConfigOptionList    HUD_ALIGNMENT                       = new ConfigOptionList("hudAlignment", HudAlignment.TOP_LEFT).apply(GENERIC_KEY);
         public static final ConfigBooleanHotkeyed HUD_DATA_SYNC                     = new ConfigBooleanHotkeyed("hudDataSync", false, "").apply(GENERIC_KEY);
         public static final ConfigBooleanHotkeyed HUD_DISPLAY_CHAT                  = new ConfigBooleanHotkeyed("hudDisplayChat", true, "").apply(GENERIC_KEY);
         public static final ConfigBooleanHotkeyed HUD_DISPLAY_INVENTORY             = new ConfigBooleanHotkeyed("hudDisplayInventory", false, "").apply(GENERIC_KEY);
         public static final ConfigBooleanHotkeyed HUD_STATUS_EFFECTS_SHIFT          = new ConfigBooleanHotkeyed("hudStatusEffectsShift",true, "").apply(GENERIC_KEY);
-//        public static final ConfigBoolean       INFO_LINES_USES_NBT                 = new ConfigBoolean("infoLinesUsesNbt", true).apply(GENERIC_KEY);
         public static final ConfigBoolean       INVENTORY_PREVIEW_ENABLED           = new ConfigBoolean("inventoryPreviewEnabled", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       INVENTORY_PREVIEW_VILLAGER_BG_COLOR = new ConfigBoolean("inventoryPreviewVillagerBGColor", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       LIGHT_LEVEL_AUTO_HEIGHT             = new ConfigBoolean("lightLevelAutoHeight", false).apply(GENERIC_KEY);
@@ -156,7 +151,6 @@ public class Configs implements IConfigHandler
         public static final ConfigBoolean       VILLAGER_OFFER_LOWEST_PRICE_NEARBY  = new ConfigBoolean("villagerOfferLowestPriceNearby" , false).apply(GENERIC_KEY);
         public static final ConfigDouble        VILLAGER_OFFER_PRICE_THRESHOLD      = new ConfigDouble("villagerOfferPriceThreshold", 1, 0, 1).apply(GENERIC_KEY);
         public static final ConfigFloat         VILLAGER_TEXT_SCALE                 = new ConfigFloat("villagerTextScale", 2.0f, 0.5F, 5.0F).apply(GENERIC_KEY);
-//        public static final ConfigOptionList    WORKER_THREAD_PROFILE               = new ConfigOptionList("workerThreadProfile", WorkerThreadProfile.DEFAULT).apply(GENERIC_KEY);
 
         public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
                 AXOLOTL_TOOLTIPS,
@@ -176,8 +170,6 @@ public class Configs implements IConfigHandler
                 BUNDLE_DISPLAY_REQUIRE_SHIFT,
                 BUNDLE_DISPLAY_ROW_WIDTH,
                 DEBUG_MESSAGES,
-                //DEBUG_DEVELOPMENT_MODE,
-                //DEBUG_RENDERER_PATH_MAX_DIST,
                 DONT_RESET_SEED_ON_DIMENSION_CHANGE,
                 BEACON_RANGE_OVERLAY_CHECK_PRIMARY_EFFECT,
 //                CONDUIT_RANGE_OVERLAY_COMBINE_QUADS,
@@ -190,10 +182,6 @@ public class Configs implements IConfigHandler
                 ENTITY_DATA_SYNC_BACKUP_OPEN_TO_LAN,
                 ENTITY_DATA_SYNC_CACHE_REFRESH,
                 ENTITY_DATA_SYNC_CACHE_TIMEOUT,
-//                ENTITY_DATA_LOAD_NBT,
-//                INFO_LINES_USES_NBT,
-                //FIX_VANILLA_DEBUG_RENDERERS,
-//                FIX_VANILLA_DEBUG_RENDERER_THROUGH,
                 LIGHT_LEVEL_AUTO_HEIGHT,
                 LIGHT_LEVEL_COLLISION_CHECK,
                 LIGHT_LEVEL_COLORED_NUMBERS,
@@ -227,7 +215,6 @@ public class Configs implements IConfigHandler
                 USE_CUSTOMIZED_COORDINATES,
                 USE_FONT_SHADOW,
                 USE_TEXT_BACKGROUND,
-//                WORKER_THREAD_PROFILE,
 
                 MAIN_RENDERING_TOGGLE,
                 SERVER_NBT_REQUEST_RATE,
