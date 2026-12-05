@@ -4,13 +4,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import javax.annotation.Nullable;
-
 import org.jspecify.annotations.NonNull;
 
 import fi.dy.masa.malilib.gui.*;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
 import fi.dy.masa.malilib.interfaces.IStringConsumerFeedback;
@@ -85,6 +84,7 @@ public class GuiShapesImport extends GuiShapesBrowserBase implements ISelectionL
 		}
 
 		this.addButton(button, listener);
+		this.addCachedButton(button);
 
 		return width;
 	}
@@ -92,7 +92,7 @@ public class GuiShapesImport extends GuiShapesBrowserBase implements ISelectionL
 	@Override
 	public void onSelectionChange(@Nullable WidgetFileBrowserBase.DirectoryEntry entry)
 	{
-		this.clearButtons();
+		this.clearCachedButtons();
 		this.createButtons();
 	}
 
@@ -164,12 +164,12 @@ public class GuiShapesImport extends GuiShapesBrowserBase implements ISelectionL
 		}
 	}
 
-	private record ButtonListener(Type type, GuiShapesImport gui) implements IButtonActionListener
+	private record ButtonListener(Type type, GuiShapesImport gui) implements IButtonActionHandler
 	{
 		@Override
-		public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-			if (this.gui.getListWidget() == null) { return; }
+			if (this.gui.getListWidget() == null) { return false; }
 			WidgetFileBrowserBase.DirectoryEntry entry = this.gui.getListWidget().getLastSelectedEntry();
 
 			if (entry == null)
@@ -184,14 +184,14 @@ public class GuiShapesImport extends GuiShapesBrowserBase implements ISelectionL
 				if (!Files.exists(file) || !Files.isReadable(file))
 				{
 					this.gui.addMessage(Message.MessageType.ERROR, "minihud.error.shape_import.cant_read_file", file.getFileName());
-					return;
+					return true;
 				}
 
 				if (!fileName.endsWith(ShapeManager.SHAPE_FILE_EXT) &&
                     !fileName.endsWith(".shape"))   // Deprecated
 				{
 					this.gui.addMessage(Message.MessageType.ERROR, "minihud.error.shape_import.unsupported_type", file.getFileName());
-					return;
+					return true;
 				}
 
 				if (this.type == Type.RENAME_FILE)
@@ -215,7 +215,7 @@ public class GuiShapesImport extends GuiShapesBrowserBase implements ISelectionL
 				if (shape == null)
 				{
 					this.gui.addMessage(Message.MessageType.ERROR, "minihud.error.shape_import.cant_read_file", file.getFileName());
-					return;
+					return true;
 				}
 
 				if (this.type == Type.IMPORT)
@@ -229,6 +229,8 @@ public class GuiShapesImport extends GuiShapesBrowserBase implements ISelectionL
 					GuiBase.openGui(new GuiTextInputFeedback(256, "minihud.gui.title.rename_shape", oldName, this.gui, new ShapeRenamer(file, this.gui)));
 				}
 			}
+
+			return false;
 		}
 	}
 

@@ -732,10 +732,10 @@ public class OverlayRendererLightningRodRange extends OverlayRendererBase
 			String name = "LightningRod@" + pos.toShortString();
 			this.attractionVbo = new RenderObjectVbo(
 					() -> name + "/Attraction",
-					MaLiLibPipelines.MINIHUD_SHAPE_OFFSET_NO_CULL, 0);
+					MaLiLibPipelines.POSITION_COLOR_MASA_LEQUAL_DEPTH_OFFSET_3, 0);
 			this.damageVbo = new RenderObjectVbo(
 					() -> name + "/Damage",
-					MaLiLibPipelines.MINIHUD_SHAPE_OFFSET_NO_CULL, 0);
+					MaLiLibPipelines.POSITION_COLOR_MASA_LEQUAL_DEPTH_OFFSET_3, 0);
 			this.outlineVbo = new RenderObjectVbo(
 					() -> name + "/Outline",
 					MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4, 0);
@@ -770,7 +770,7 @@ public class OverlayRendererLightningRodRange extends OverlayRendererBase
 			{
 				// MINIHUD_SHAPE_OFFSET_NO_CULL
 				BufferBuilder builder = this.attractionVbo.start(
-						() -> "attraction", MaLiLibPipelines.MINIHUD_SHAPE_OFFSET_NO_CULL, 0);
+						() -> "attraction", MaLiLibPipelines.POSITION_COLOR_MASA_LEQUAL_DEPTH_OFFSET_3, 0);
 
 				if (combineQuads)
 				{
@@ -806,7 +806,7 @@ public class OverlayRendererLightningRodRange extends OverlayRendererBase
 			// Build damage zone VBO (always - doesn't need sphere data)
 			// MINIHUD_SHAPE_OFFSET_NO_CULL
 			BufferBuilder builder = this.damageVbo.start(
-					() -> "damage", MaLiLibPipelines.MINIHUD_SHAPE_OFFSET_NO_CULL, 0);
+					() -> "damage", MaLiLibPipelines.POSITION_COLOR_MASA_LEQUAL_DEPTH_OFFSET_3, 0);
 
 			fi.dy.masa.malilib.render.RenderUtils.drawBoxAllSidesBatchedQuads(
 					(float) (rodX - DAMAGE_ZONE_HORIZONTAL_RADIUS),

@@ -10,4 +10,7 @@ public interface IMixinZombie
 {
     @Accessor("drowningTracker")
     ConversionTracker<Zombie> minihud_drowningTracker();
+
+    @Accessor("freezingTracker")
+    ConversionTracker<Zombie> minihud_freezingTracker();
 }

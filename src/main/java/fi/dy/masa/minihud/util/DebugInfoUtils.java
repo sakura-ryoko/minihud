@@ -1,15 +1,17 @@
 package fi.dy.masa.minihud.util;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
+import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+
 import fi.dy.masa.malilib.config.IConfigBoolean;
 import fi.dy.masa.minihud.MiniHUD;
 import fi.dy.masa.minihud.config.RendererToggle;
 import fi.dy.masa.minihud.data.DebugDataManager;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
-import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 public class DebugInfoUtils
 {
@@ -79,7 +81,7 @@ public class DebugInfoUtils
         }
     }
 
-	private static void toggleDebugHud(Identifier type, IConfigBoolean config, boolean feedback)
+	private static void toggleDebugHud(ResourceKey<DebugScreenEntry> type, IConfigBoolean config, boolean feedback)
 	{
 		boolean enabled = DebugDataManager.getInstance().isDebugAlwaysEnabled(type);
 

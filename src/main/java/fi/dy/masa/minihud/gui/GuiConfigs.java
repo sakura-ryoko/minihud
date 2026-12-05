@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import com.google.common.collect.ImmutableList;
+
 import fi.dy.masa.malilib.config.ConfigType;
 import fi.dy.masa.malilib.config.ConfigUtils;
 import fi.dy.masa.malilib.config.IConfigBase;
@@ -12,7 +13,7 @@ import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiConfigsBase;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.interfaces.IConfigGuiAllTab;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.minihud.Reference;
@@ -214,10 +215,10 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
         return new BooleanHotkeyGuiWrapper(config.getToggleOption().getName(), config.getToggleOption(), config.getHotkey().getKeybind());
     }
 
-    private record ButtonListenerConfigTabs(ConfigGuiTab tab, GuiConfigs parent) implements IButtonActionListener
+    private record ButtonListenerConfigTabs(ConfigGuiTab tab, GuiConfigs parent) implements IButtonActionHandler
     {
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             GuiConfigs.tab = this.tab;
 
@@ -234,6 +235,8 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
                 }
                 this.parent.initGui();
             }
+
+            return true;
         }
     }
 

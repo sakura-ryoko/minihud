@@ -3,15 +3,19 @@ package fi.dy.masa.minihud.data;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import javax.annotation.Nonnull;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.debug.*;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.components.debug.DebugEntryCategory;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
+import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
+import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 import fi.dy.masa.minihud.MiniHUD;
 import fi.dy.masa.minihud.config.RendererToggle;
@@ -89,12 +93,12 @@ public class DebugDataManager
 		return this.mc.debugEntries.isOverlayVisible();
 	}
 
-	public boolean isDebugAlwaysEnabled(Identifier type)
+	public boolean isDebugAlwaysEnabled(ResourceKey<DebugScreenEntry> type)
 	{
 		return this.mc.debugEntries.getStatus(type) == DebugScreenEntryStatus.ALWAYS_ON;
 	}
 
-	public boolean toggleDebugAlwaysEnabled(Identifier type)
+	public boolean toggleDebugAlwaysEnabled(ResourceKey<DebugScreenEntry> type)
 	{
 		if (this.isDebugAlwaysEnabled(type))
 		{
@@ -108,7 +112,8 @@ public class DebugDataManager
 		}
 	}
 
-	public boolean setDebugAlwaysEnabled(Identifier type, boolean enabled)
+	@Deprecated
+	public boolean setDebugAlwaysEnabled(ResourceKey<DebugScreenEntry> type, boolean enabled)
 	{
 		if (!enabled)
 		{
@@ -133,13 +138,25 @@ public class DebugDataManager
 		if (!this.mc.isGameLoadFinished()) { return false; }
 		DebugScreenEntryList profile = this.mc.debugEntries;
 		if (profile == null || profile.isOverlayVisible()) { return false; }
-		Map<Identifier, DebugScreenEntry> map = DebugScreenEntries.allEntries();
-		Collection<Identifier> list = profile.getCurrentlyEnabled();
+//		Map<Identifier, DebugScreenEntry> map = DebugScreenEntries.allEntries();
+		Collection<ResourceKey<DebugScreenEntry>> list = profile.getCurrentlyEnabled();
 		boolean result = true;
 
-		for (Map.Entry<Identifier, DebugScreenEntry> entry : map.entrySet())
+		for (ResourceKey<DebugScreenEntry> key : list)
 		{
-			if (list.contains(entry.getKey()) && entry.getValue().category() == DebugEntryCategory.SCREEN_TEXT)
+			try
+			{
+				DebugScreenEntry entry = DataStorage.getInstance().getWorldRegistryManager().lookupOrThrow(ClientRegistries.DEBUG_SCREEN_ENTRY).getValue(key);
+
+				if (entry != null)
+				{
+					if (entry.category() == DebugEntryCategory.SCREEN_TEXT)
+					{
+						result = false;
+					}
+				}
+			}
+			catch (Exception e)     // Invalid key -> false
 			{
 				result = false;
 			}
@@ -149,6 +166,7 @@ public class DebugDataManager
 	}
 
 	// Fallback
+	@Deprecated
 	private boolean checkVisibleEntries(Collection<Identifier> list)
 	{
 		if (list.isEmpty()) return true;
@@ -172,6 +190,7 @@ public class DebugDataManager
 				case "visualize_chunks_on_server" -> { continue; }
 				case "visualize_sky_light_sections" -> { continue; }
 				case "chunk_section_visibility" -> { continue; }
+				case "visualize_environment_attribute" -> { continue; }
 				default -> { return false; }
 			}
 		}

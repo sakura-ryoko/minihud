@@ -2,7 +2,6 @@ package fi.dy.masa.minihud.renderer.shapes;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -229,7 +228,7 @@ public abstract class ShapeTaperedBase extends ShapeBase
 		String shapeName = this.type.name().toLowerCase();
 		profiler.push(shapeName + "_quads");
 		RenderObjectVbo ctx = this.renderObjects.getFirst();
-		BufferBuilder builder = ctx.start(() -> Reference.MOD_ID+":"+shapeName+"/quads", this.renderThroughShape ? MaLiLibPipelines.MINIHUD_SHAPE_NO_DEPTH_OFFSET : MaLiLibPipelines.MINIHUD_SHAPE_OFFSET_NO_CULL, 0);
+		BufferBuilder builder = ctx.start(() -> Reference.MOD_ID+":"+shapeName+"/quads", this.renderThroughShape ? MaLiLibPipelines.POSITION_COLOR_MASA_NO_DEPTH : MaLiLibPipelines.POSITION_COLOR_MASA_LEQUAL_DEPTH_OFFSET_3, 0);
 
 		if (this.shouldRenderCenterBlock())
 		{

@@ -9,7 +9,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import fi.dy.masa.malilib.gui.GuiTextFieldGeneric;
 import fi.dy.masa.malilib.gui.Message;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
 import fi.dy.masa.malilib.render.GuiContext;
@@ -93,7 +93,7 @@ public abstract class GuiShapesExportBase extends GuiShapesBrowserBase implement
 		return this.textField.getValueWrapper();
 	}
 
-	protected abstract IButtonActionListener createButtonListener(ButtonType type);
+	protected abstract IButtonActionHandler createButtonListener(ButtonType type);
 
 	private int createButton(int x, int y, ButtonType type)
 	{
@@ -114,11 +114,11 @@ public abstract class GuiShapesExportBase extends GuiShapesBrowserBase implement
 	}
 
 	@Override
-	public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+	public void drawContents(GuiContext ctx)
 	{
-		super.drawContents(ctx, mouseX, mouseY, partialTicks);
+		super.drawContents(ctx);
 
-		this.textField.renderWrapper(ctx, mouseX, mouseY, partialTicks);
+		this.textField.renderWrapper(ctx);
 	}
 
 	@Override

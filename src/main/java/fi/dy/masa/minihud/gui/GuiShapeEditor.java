@@ -18,6 +18,7 @@ import fi.dy.masa.malilib.gui.widgets.WidgetColorIndicator;
 import fi.dy.masa.malilib.gui.wrappers.TextFieldType;
 import fi.dy.masa.malilib.interfaces.ICoordinateValueModifier;
 import fi.dy.masa.malilib.util.*;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.position.LayerRange;
 import fi.dy.masa.malilib.util.position.PositionUtils;
@@ -448,22 +449,25 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
         this.createLayerEditControls(xIn + 115, y, this.getLayerRange());
     }
 
-    private void toggleGridEnabled(ShapeBox shape)
+    private boolean toggleGridEnabled(ShapeBox shape)
     {
         shape.toggleGridEnabled();
         this.initGui();
+        return true;
     }
 
-    private void toggleCombineQuads(ShapeBlocky shape, ButtonOnOff button)
+    private boolean toggleCombineQuads(ShapeBlocky shape, ButtonOnOff button)
     {
         shape.toggleCombineQuads();
         button.updateDisplayString(shape.getCombineQuads());
+        return true;
     }
 
-    private void toggleUseQuadrants(ShapeSpawnSphere shape, ButtonOnOff button)
+    private boolean toggleUseQuadrants(ShapeSpawnSphere shape, ButtonOnOff button)
     {
         shape.toggleUseCornerQuadrants();
         button.updateDisplayString(shape.getUseCornerQuadrants());
+        return true;
     }
 
     private void addBoxSideToggleCheckbox(int x, int y, Direction side, ShapeBox shape)
@@ -481,22 +485,25 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
         shape.setEnabledSidesMask(mask ^ (1 << side.get3DDataValue()));
     }
 
-    private void toggleRenderLines(ShapeBase shape, ButtonOnOff button)
+    private boolean toggleRenderLines(ShapeBase shape, ButtonOnOff button)
     {
         shape.toggleRenderLines();
         button.updateDisplayString(shape.shouldRenderLines());
+        return true;
     }
 
-    private void toggleRenderThrough(ShapeBase shape, ButtonOnOff button)
+    private boolean toggleRenderThrough(ShapeBase shape, ButtonOnOff button)
     {
         shape.toggleRenderThrough();
         button.updateDisplayString(shape.shouldRenderThrough());
+        return true;
     }
 
-    private void toggleRenderCenterBox(ShapeBase shape, ButtonOnOff button)
+    private boolean toggleRenderCenterBox(ShapeBase shape, ButtonOnOff button)
     {
         shape.toggleRenderCenterBlock();
         button.updateDisplayString(shape.shouldRenderCenterBlock());
+        return true;
     }
 
     public void createBoxInputs(int x1, int y1, int x2, int y2, int textFieldWidth, ShapeBox shape)
@@ -604,7 +611,12 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
         y += 10;
 
         ButtonGeneric button = new ButtonGeneric(x, y, 50, 20, org.apache.commons.lang3.StringUtils.capitalize(supplier.get().toString().toLowerCase()));
-        this.addButton(button, (btn, mouseBtn) -> { consumer.accept(cycleDirection(supplier.get(), mouseBtn == ScanCodes.OFFSET_MOUSE_RIGHT)); this.initGui(); } );
+        this.addButton(button, (btn, mouseBtn) ->
+        {
+            consumer.accept(cycleDirection(supplier.get(), mouseBtn == ScanCodes.OFFSET_MOUSE_RIGHT));
+            this.initGui();
+            return true;
+        });
     }
 
     private void createRenderTypeButton(int x, int y, Supplier<ShapeRenderType> supplier, Consumer<ShapeRenderType> consumer, String translationKey)
@@ -613,7 +625,12 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
         y += 10;
 
         ButtonGeneric button = new ButtonGeneric(x, y, -1, 20, supplier.get().getDisplayName());
-        this.addButton(button, (btn, mouseBtn) -> { consumer.accept((ShapeRenderType) supplier.get().cycle(mouseBtn == ScanCodes.OFFSET_MOUSE_LEFT)); this.initGui(); } );
+        this.addButton(button, (btn, mouseBtn) ->
+        {
+            consumer.accept((ShapeRenderType) supplier.get().cycle(mouseBtn == ScanCodes.OFFSET_MOUSE_LEFT));
+            this.initGui();
+            return true;
+        });
     }
 
     public static Direction cycleDirection(Direction direction, boolean reverse)
@@ -632,7 +649,7 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
         return Direction.from3DDataValue(index);
     }
 
-    protected void setPositionFromCamera(Consumer<Vec3d> consumer)
+    protected boolean setPositionFromCamera(Consumer<Vec3d> consumer)
     {
         Entity entity = EntityUtils.getCameraEntity();
 
@@ -640,10 +657,13 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
         {
             consumer.accept(Vec3d.of(entity.position()));
             this.initGui();
+            return true;
         }
+
+        return false;
     }
 
-    protected void setBlockPosFromCamera(Consumer<BlockPos> consumer)
+    protected boolean setBlockPosFromCamera(Consumer<BlockPos> consumer)
     {
         Entity entity = EntityUtils.getCameraEntity();
 
@@ -651,7 +671,10 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
         {
             consumer.accept(entity.blockPosition());
             this.initGui();
+            return true;
         }
+
+        return false;
     }
 
     public record Vec3dEditor(Supplier<Vec3d> supplier, Consumer<Vec3d> consumer, GuiShapeEditor gui) implements ICoordinateValueModifier
@@ -702,13 +725,14 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
         }
     }
 
-    private record ButtonListenerSphereBlockSnap(ShapeBlocky shape, GuiShapeEditor gui) implements IButtonActionListener
+    private record ButtonListenerSphereBlockSnap(ShapeBlocky shape, GuiShapeEditor gui) implements IButtonActionHandler
     {
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             this.shape.setBlockSnap((BlockSnap) this.gui.configBlockSnap.getOptionListValue());
             this.gui.initGui();
+            return true;
         }
     }
 
@@ -784,7 +808,7 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
         }
     }
 
-    public static class ButtonListenerIntModifier implements IButtonActionListener
+    public static class ButtonListenerIntModifier implements IButtonActionHandler
     {
         protected final IntSupplier supplier;
         protected final IntConsumer consumer;
@@ -807,19 +831,20 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
         }
 
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             int amount = mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT ? -1 : 1;
 
-            if (GuiBase.isShiftDown()) { amount *= this.modifierShift; }
-            if (GuiBase.isCtrlDown())  { amount *= this.modifierControl; }
-            if (GuiBase.isAltDown())   { amount *= this.modifierAlt; }
+            if (InputUtils.isShiftDown()) {amount *= this.modifierShift; }
+            if (InputUtils.isCtrlDown())  { amount *= this.modifierControl; }
+            if (InputUtils.isAltDown())   { amount *= this.modifierAlt; }
 
             this.consumer.accept(this.supplier.getAsInt() + amount);
+            return true;
         }
     }
 
-    public static class ButtonListenerDoubleModifier implements IButtonActionListener
+    public static class ButtonListenerDoubleModifier implements IButtonActionHandler
     {
         protected final DoubleSupplier supplier;
         protected final DoubleConsumer consumer;
@@ -842,15 +867,16 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
         }
 
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             int amount = mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT ? -1 : 1;
 
-            if (GuiBase.isShiftDown()) { amount *= this.modifierShift; }
-            if (GuiBase.isCtrlDown())  { amount *= this.modifierControl; }
-            if (GuiBase.isAltDown())   { amount *= this.modifierAlt; }
+            if (InputUtils.isShiftDown()) { amount *= this.modifierShift; }
+            if (InputUtils.isCtrlDown())  { amount *= this.modifierControl; }
+            if (InputUtils.isAltDown())   { amount *= this.modifierAlt; }
 
             this.consumer.accept(this.supplier.getAsDouble() + amount);
+            return true;
         }
     }
 }

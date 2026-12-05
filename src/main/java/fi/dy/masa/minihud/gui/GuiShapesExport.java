@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 
 import fi.dy.masa.malilib.gui.Message;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.minihud.renderer.shapes.ShapeBase;
 import fi.dy.masa.minihud.renderer.shapes.ShapeManager;
@@ -26,15 +26,15 @@ public class GuiShapesExport extends GuiShapesExportBase
 	}
 
 	@Override
-	protected IButtonActionListener createButtonListener(ButtonType type)
+	protected IButtonActionHandler createButtonListener(ButtonType type)
 	{
 		return new ButtonListener(type, this);
 	}
 
-	private record ButtonListener(ButtonType type, GuiShapesExport gui) implements IButtonActionListener
+	private record ButtonListener(ButtonType type, GuiShapesExport gui) implements IButtonActionHandler
 	{
 		@Override
-		public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
 			if (this.type == ButtonType.EXPORT)
 			{
@@ -44,13 +44,13 @@ public class GuiShapesExport extends GuiShapesExportBase
 				if (!Files.isDirectory(dir))
 				{
 					this.gui.addMessage(Message.MessageType.ERROR, "minihud.error.shape_export.invalid_directory", dir.toAbsolutePath());
-					return;
+					return true;
 				}
 
 				if (fileName.isEmpty())
 				{
 					this.gui.addMessage(Message.MessageType.ERROR, "minihud.error.shape_export.invalid_name", fileName);
-					return;
+					return true;
 				}
 
 				String tempFileName = fileName;
@@ -74,6 +74,8 @@ public class GuiShapesExport extends GuiShapesExportBase
 						{
 							StringUtils.sendOpenFileChatMessage(this.gui.mc.player, key, tempFile.toFile());
 						}
+
+						return true;
 					}
 				}
 				else
@@ -81,6 +83,8 @@ public class GuiShapesExport extends GuiShapesExportBase
 					this.gui.addMessage(Message.MessageType.ERROR, "minihud.message.error.shape_export");
 				}
 			}
+
+			return false;
 		}
 	}
 }

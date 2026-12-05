@@ -39,6 +39,7 @@
         "debug.MixinDebugScreenEntryList",
         "hud.MixinChatScreen",
         "hud.MixinSubtitleOverlay",
+        "network.MixinClientCommonPacketListenerImpl",
         "network.MixinClientPacketListener",
         "network.MixinMultiPlayerGameMode",
         "render.IMixinLevelExtractor",
@@ -49,5 +50,5 @@
     "server": [],
     "injectors": {
         "defaultRequire": 1
-  }
+    }
 }

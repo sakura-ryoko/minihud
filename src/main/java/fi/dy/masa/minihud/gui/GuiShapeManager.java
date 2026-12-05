@@ -6,10 +6,7 @@ import com.google.common.collect.ImmutableList;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiListBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
-import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.ButtonOnOff;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.*;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetDropDownList;
 import fi.dy.masa.malilib.util.InfoUtils;
@@ -38,7 +35,7 @@ public class GuiShapeManager extends GuiListBase<ShapeBase, WidgetShapeEntry, Wi
 
         // The position will get updated later
         this.widgetDropDown = new WidgetDropDownList<>(0, 0, 160, 18, 200, 10, ImmutableList.copyOf(ShapeType.values()), ShapeType::getDisplayName);
-        this.widgetDropDown.setZLevel(100);
+//        this.widgetDropDown.setZLevel(100);
     }
 
     @Override
@@ -61,7 +58,7 @@ public class GuiShapeManager extends GuiListBase<ShapeBase, WidgetShapeEntry, Wi
         super.initGui();
 
         this.clearWidgets();
-        this.clearButtons();
+//        this.clearButtons();
         this.createTabButtons();
         this.getListWidget().refreshEntries();
     }
@@ -119,6 +116,7 @@ public class GuiShapeManager extends GuiListBase<ShapeBase, WidgetShapeEntry, Wi
             GuiShapesImport gui = new GuiShapesImport();
             gui.setParent(this);
             GuiBase.openGui(gui);
+            return true;
         });
         this.addButton(addShapeButton, (btn, mbtn) ->
         {
@@ -133,13 +131,16 @@ public class GuiShapeManager extends GuiListBase<ShapeBase, WidgetShapeEntry, Wi
             {
                 InfoUtils.showGuiOrInGameMessage(MessageType.ERROR, "Select the shape from the dropdown");
             }
+
+            return true;
         });
     }
 
-    protected void toggleShapeRendererOnOff()
+    protected boolean toggleShapeRendererOnOff()
     {
         RendererToggle.SHAPE_RENDERER.toggleBooleanValue();
         this.shapeRendererToggleButton.updateDisplayString(RendererToggle.SHAPE_RENDERER.getBooleanValue());
+        return true;
     }
 
     protected int createTabButton(int x, int y, int width, ConfigGuiTab tab)
@@ -164,7 +165,7 @@ public class GuiShapeManager extends GuiListBase<ShapeBase, WidgetShapeEntry, Wi
         return new WidgetListShapes(listX, listY, this.getBrowserWidth(), this.getBrowserHeight(), 0, this);
     }
 
-    public static class ButtonListenerTab implements IButtonActionListener
+    public static class ButtonListenerTab implements IButtonActionHandler
     {
         private final ConfigGuiTab tab;
 
@@ -174,10 +175,11 @@ public class GuiShapeManager extends GuiListBase<ShapeBase, WidgetShapeEntry, Wi
         }
 
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             GuiConfigs.tab = this.tab;
             GuiBase.openGui(new GuiConfigs());
+            return true;
         }
     }
 }

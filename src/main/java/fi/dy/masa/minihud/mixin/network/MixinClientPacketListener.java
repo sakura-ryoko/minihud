@@ -77,14 +77,4 @@ public abstract class MixinClientPacketListener
             EntityDataManager.getInstance().handleVanillaQueryNbt(packet.getTransactionId(), packet.getTag());
         }
     }
-
-    @Inject(method = "handleCommands", at = @At("RETURN"))
-    private void minihud_onCommandTree(CallbackInfo ci)
-    {
-        if (Configs.Generic.ENTITY_DATA_SYNC_BACKUP.getBooleanValue())
-        {
-            // when the player becomes OP, the server sends the command tree to the client
-            EntityDataManager.getInstance().resetOpCheck();
-        }
-    }
 }

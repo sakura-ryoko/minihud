@@ -48,6 +48,7 @@ import fi.dy.masa.malilib.util.data.tag.CompoundData;
 import fi.dy.masa.malilib.util.game.RayTraceUtils;
 import fi.dy.masa.malilib.util.nbt.NbtInventory;
 import fi.dy.masa.malilib.util.nbt.NbtKeys;
+import fi.dy.masa.malilib.util.time.TickUtils;
 import fi.dy.masa.minihud.Reference;
 import fi.dy.masa.minihud.config.Configs;
 import fi.dy.masa.minihud.data.EntityDataManager;
@@ -144,7 +145,9 @@ public class InventoryOverlayHandler implements IInventoryOverlayHandler
         Entity cameraEntity = EntityUtils.getCameraEntity();
         this.context = null;
 
-        if (mc.player == null || world == null || mc.level == null)
+        // Return null while Sprinting is detected
+        if (mc.player == null || mc.level == null ||
+            world == null || TickUtils.isSprinting())
         {
             return null;
         }
@@ -195,26 +198,13 @@ public class InventoryOverlayHandler implements IInventoryOverlayHandler
 
             if (blockTmp instanceof EntityBlock)
             {
-                // Redundant code.  IDataSyncer manages this.
-//                if (world instanceof ServerLevel)
-//                {
-//                    be = world.getChunkAt(pos).getBlockEntity(pos);
-//
-//                    if (be != null)
-//                    {
-//	                    data = DataConverterNbt.fromVanillaCompound(be.saveWithFullMetadata(world.registryAccess()));
-//                    }
-//                }
-//                else
-//                {
-                    Pair<BlockEntity, CompoundData> pair = this.getDataSyncer().requestBlockEntity(world, pos);
+                Pair<BlockEntity, CompoundData> pair = this.getDataSyncer().requestBlockEntity(world, pos);
 
-                    if (pair != null)
-                    {
-	                    data = pair.getRight();
-                        be = pair.getLeft();
-                    }
-//                }
+                if (pair != null)
+                {
+                    data = pair.getRight();
+                    be = pair.getLeft();
+                }
 
 //                MiniHUD.LOGGER.warn("getTarget():2: pos [{}], be [{}], nbt [{}]", pos.toShortString(), be != null, data != null);
                 InventoryOverlayContext ctx = this.getTargetInventoryFromBlock(world, pos, be, data);
@@ -249,30 +239,13 @@ public class InventoryOverlayHandler implements IInventoryOverlayHandler
                 return null;
             }
 
-            // Redundant code.  IDataSyncer manages this.
-//            if (world instanceof ServerLevel)
-//            {
-//                entity = world.getEntity(entity.getId());
-//
-//                if (entity != null)
-//                {
-//	                data = DataEntityUtils.invokeEntityDataTagNoPassengers(entity, entity.getId());
-//                }
-//                else
-//                {
-//                    return null;
-//                }
-//            }
-//            else
-//            {
-                Pair<Entity, CompoundData> pair = this.getDataSyncer().requestEntity(world, entity.getId());
+            Pair<Entity, CompoundData> pair = this.getDataSyncer().requestEntity(world, entity.getId());
 
-                if (pair != null)
-                {
-	                data = pair.getRight();
-                    entity = pair.getLeft() != null ? pair.getLeft() : entity;
-                }
-//            }
+            if (pair != null)
+            {
+                data = pair.getRight();
+                entity = pair.getLeft() != null ? pair.getLeft() : entity;
+            }
 
             if (entity != null)
             {
@@ -358,31 +331,7 @@ public class InventoryOverlayHandler implements IInventoryOverlayHandler
         if (world == null) { return null; }
         Container inv;
 
-        // Redundant code.  IDataSyncer manages this.
-//        if (be != null)
-//        {
-//            if (data.isEmpty())
-//            {
-//	            data = DataConverterNbt.fromVanillaCompound(be.saveWithFullMetadata(world.registryAccess()));
-//            }
-//
-//            inv = InventoryUtils.getInventory(world, pos);
-//        }
-//        else
-//        {
-//            if (data.isEmpty())
-//            {
-//                Pair<BlockEntity, CompoundData> pair = this.requestBlockEntityAt(world, pos);
-//
-//                if (pair != null)
-//                {
-//                    data = pair.getRight();
-//                    be = pair.getLeft();
-//                }
-//            }
-
-            inv = this.getDataSyncer().getBlockInventory(world, pos, true);
-//        }
+        inv = this.getDataSyncer().getBlockInventory(world, pos, true);
 
 	    BlockEntityType<?> beType = data != null ? DataBlockUtils.getBlockEntityType(data) : null;
 //        MiniHUD.LOGGER.warn("getTargetInventoryFromBlock() beType: [{}], inv [{}]", beType != null ? beType.getClass().getSimpleName() : "<null>", inv != null ? inv.getContainerSize() : "<null>");

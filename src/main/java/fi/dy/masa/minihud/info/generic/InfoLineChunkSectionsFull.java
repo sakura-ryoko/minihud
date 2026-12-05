@@ -2,7 +2,10 @@ package fi.dy.masa.minihud.info.generic;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.annotation.Nonnull;
+
+import net.minecraft.client.gui.components.debug.DebugFact;
 
 import fi.dy.masa.minihud.Reference;
 import fi.dy.masa.minihud.config.InfoToggle;
@@ -36,12 +39,17 @@ public class InfoLineChunkSectionsFull extends InfoLine
             return null;
         }
 
-	    String str = mc().levelExtractor.sectionStatistics();
+	    AtomicReference<String> str = new AtomicReference<>();
 
-		if (str != null)
-		{
-			list.add(this.of(str));
-		}
+        mc().levelExtractor.sectionStatistics(
+                (name, f) ->
+                {
+                    DebugFact fact = new DebugFact();
+                    f.accept(fact);
+                    str.set(name+": "+fact.result().getString());
+                    list.add(new Entry(name, str.get()));
+                }
+        );
 
         return list;
     }

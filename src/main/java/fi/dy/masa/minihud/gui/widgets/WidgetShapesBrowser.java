@@ -9,7 +9,6 @@ import javax.annotation.Nullable;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.FileUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.minihud.MiniHUD;
@@ -77,7 +76,7 @@ public class WidgetShapesBrowser extends WidgetFileBrowserBase
 	}
 
 	@Override
-	protected void drawAdditionalContents(GuiContext ctx, int mouseX, int mouseY)
+	protected void drawAdditionalContents(GuiContext ctx)
 	{
 		this.drawSelectedShapeInfo(ctx, this.getLastSelectedEntry());
 	}
@@ -88,7 +87,8 @@ public class WidgetShapesBrowser extends WidgetFileBrowserBase
 		int y = this.posY;
 		int height = Math.min(this.infoHeight, this.parent.getMaxInfoHeight());
 
-		RenderUtils.drawOutlinedBox(ctx, x, y, this.infoWidth, height, 0xA0000000, COLOR_HORIZONTAL_BAR);
+//		RenderUtils.drawOutlinedBox(ctx, x, y, this.infoWidth, height, 0xA0000000, COLOR_HORIZONTAL_BAR);
+		ctx.drawOutlinedBox(x, y, this.infoWidth, height, 0xA0000000, COLOR_HORIZONTAL_BAR);
 
 		if (entry == null)
 		{

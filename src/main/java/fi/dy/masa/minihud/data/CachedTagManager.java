@@ -45,6 +45,7 @@ public class CachedTagManager
 		return list;
 	}
 
+	// Probably not really needed ...
 	public static boolean isLightningRod(Block block)
 	{
 		return CachedTagUtils.matchBlockTag(LIGHTNING_RODS_KEY, block);

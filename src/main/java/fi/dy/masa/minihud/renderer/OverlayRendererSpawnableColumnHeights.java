@@ -9,7 +9,6 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -18,6 +17,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
 import fi.dy.masa.malilib.render.MaLiLibPipelines;
+import fi.dy.masa.malilib.util.MathUtils;
 import fi.dy.masa.malilib.util.data.Color4f;
 import fi.dy.masa.malilib.util.position.Vec3d;
 import fi.dy.masa.minihud.MiniHUD;
@@ -82,7 +82,7 @@ public class OverlayRendererSpawnableColumnHeights extends OverlayRendererBase
 
         if (System.currentTimeMillis() - this.lastCheckTime > 1000)
         {
-            final int radius = Mth.clamp(Configs.Generic.SPAWNABLE_COLUMNS_OVERLAY_RADIUS.getIntegerValue(), 0, 128);
+            final int radius = MathUtils.clamp(Configs.Generic.SPAWNABLE_COLUMNS_OVERLAY_RADIUS.getIntegerValue(), 0, 128);
             final int xStart = (((int) entity.getX() - radius) >> 4);
             final int zStart = (((int) entity.getZ() - radius) >> 4);
             final int xEnd = (((int) entity.getX() + radius) >> 4);
@@ -152,7 +152,7 @@ public class OverlayRendererSpawnableColumnHeights extends OverlayRendererBase
 
         profiler.push("column_quads");
         RenderObjectVbo ctx = this.renderObjects.getFirst();
-        BufferBuilder builder = ctx.start(() -> "minihud:spawnable_column/quads", MaLiLibPipelines.MINIHUD_SHAPE_OFFSET_NO_CULL, 0);
+        BufferBuilder builder = ctx.start(() -> "minihud:spawnable_column/quads", MaLiLibPipelines.POSITION_COLOR_MASA_LEQUAL_DEPTH_OFFSET_3, 0);
 
         for (AABB bb : this.boxes)
         {
@@ -223,7 +223,7 @@ public class OverlayRendererSpawnableColumnHeights extends OverlayRendererBase
     {
         if (mc.level == null) return;
 
-        final int radius = Mth.clamp(Configs.Generic.SPAWNABLE_COLUMNS_OVERLAY_RADIUS.getIntegerValue(), 0, 128);
+        final int radius = MathUtils.clamp(Configs.Generic.SPAWNABLE_COLUMNS_OVERLAY_RADIUS.getIntegerValue(), 0, 128);
         final int xStart = (int) entity.getX() - radius;
         final int zStart = (int) entity.getZ() - radius;
         final int xEnd = (int) entity.getX() + radius;

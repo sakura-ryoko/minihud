@@ -9,6 +9,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import org.jspecify.annotations.NonNull;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
@@ -20,7 +21,6 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
@@ -183,7 +183,7 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
 
         profiler.push("biome_quads");
         RenderObjectVbo ctx = this.renderObjects.getFirst();
-        BufferBuilder builder = ctx.start(() -> "minihud:biome/quads", MaLiLibPipelines.MINIHUD_SHAPE_OFFSET, 0);
+        BufferBuilder builder = ctx.start(() -> "minihud:biome/quads", MaLiLibPipelines.POSITION_COLOR_MASA_LEQUAL_DEPTH_OFFSET_3, 0);
 
         for (ColoredQuad quad : this.renderQuads)
         {
@@ -822,9 +822,11 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
 
     private static BiomeSource getBiomeSourceForChunk(LevelChunk chunk)
     {
-        final BiomeManager biomeAccess = chunk.getLevel().getBiomeManager();
+        // TODO - BiomeManager was moved to ServerLevel only
+//        final BiomeManager biomeAccess = chunk.getLevel().getBiomeManager();
         BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
-        return (x, y, z) -> biomeAccess.getBiome(mutablePos.set(x, y, z)).value();
+//        return (x, y, z) -> biomeAccess.getBiome(mutablePos.set(x, y, z)).value();
+        return (x, y, z) -> chunk.getBiome(mutablePos.set(x, y, z).immutable()).value();
     }
 
     private interface BiomeSource
@@ -842,30 +844,26 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
         }
     }
 
-    protected static class EdgeStrip
+    protected record EdgeStrip(Vec3i startPos, Direction side, int length, int biomeId)
     {
-        public final Vec3i startPos;
-        public final Direction side;
-        public final int length;
-        public final int biomeId;
-
-        public EdgeStrip(Vec3i startPos, Direction side, int length, int biomeId)
-        {
-            this.startPos = startPos;
-            this.side = side;
-            this.length = length;
-            this.biomeId = biomeId;
-        }
-
         @Override
         public boolean equals(Object o)
         {
-            if (this == o) {return true;}
-            if (o == null || this.getClass() != o.getClass()) {return false;}
+            if (this == o)
+            {
+                return true;
+            }
+            if (o == null || this.getClass() != o.getClass())
+            {
+                return false;
+            }
 
             EdgeStrip edgeStrip = (EdgeStrip) o;
 
-            if (this.startPos.equals(edgeStrip.startPos) == false) {return false;}
+            if (this.startPos.equals(edgeStrip.startPos) == false)
+            {
+                return false;
+            }
             return this.side == edgeStrip.side;
         }
 
@@ -878,7 +876,7 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
         }
 
         @Override
-        public String toString()
+        public @NonNull String toString()
         {
             return String.format("EdgeStrip{startPos=%s, side=%s, length=%d, biomeId=%d}",
                                  this.startPos, this.side, this.length, this.biomeId);

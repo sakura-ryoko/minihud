@@ -43,7 +43,7 @@ public class InfoLineLoadedChunks extends InfoLine
     public List<Entry> parseWorld(@Nonnull Level world)
     {
         List<Entry> list = new ArrayList<>();
-        String chunksClient = this.getClientWorld().gatherChunkSourceStats();
+        String chunksClient = this.getClientWorld().getChunkSource().gatherStats();
 
         if (world instanceof ServerLevel sw)
         {
