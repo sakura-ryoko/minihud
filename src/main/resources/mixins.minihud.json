@@ -38,6 +38,7 @@
         "debug.MixinDebugRenderer",
         "debug.MixinDebugScreenEntryList",
         "hud.MixinChatScreen",
+        "hud.MixinHudChatLayer",
         "hud.MixinSubtitleOverlay",
         "network.MixinClientPacketListener",
         "network.MixinMultiPlayerGameMode",
