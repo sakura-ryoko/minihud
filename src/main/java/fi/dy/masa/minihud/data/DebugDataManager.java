@@ -6,7 +6,7 @@ import java.util.List;
 import javax.annotation.Nonnull;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.components.debug.DebugEntryCategory;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
@@ -140,29 +140,18 @@ public class DebugDataManager
 		if (profile == null || profile.isOverlayVisible()) { return false; }
 //		Map<Identifier, DebugScreenEntry> map = DebugScreenEntries.allEntries();
 		Collection<ResourceKey<DebugScreenEntry>> list = profile.getCurrentlyEnabled();
-		boolean result = true;
 
 		for (ResourceKey<DebugScreenEntry> key : list)
 		{
-			try
-			{
-				DebugScreenEntry entry = DataStorage.getInstance().getWorldRegistryManager().lookupOrThrow(ClientRegistries.DEBUG_SCREEN_ENTRY).getValue(key);
+			DebugScreenEntry entry = BuiltInClientRegistries.DEBUG_SCREEN_ENTRY.getValue(key);
 
-				if (entry != null)
-				{
-					if (entry.category() == DebugEntryCategory.SCREEN_TEXT)
-					{
-						result = false;
-					}
-				}
-			}
-			catch (Exception e)     // Invalid key -> false
+			if (entry != null && entry.category() == DebugEntryCategory.SCREEN_TEXT)
 			{
-				result = false;
+				return false;
 			}
 		}
 
-		return result;
+		return true;
 	}
 
 	// Fallback
