@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
+import net.minecraft.world.entity.animal.fish.Salmon;
 import org.apache.commons.lang3.math.Fraction;
 
 import com.mojang.serialization.DataResult;
@@ -150,6 +151,16 @@ public class MiscUtils
         }
 
         lines.accept(labelText.append(valueText));
+    }
+
+    public static void addSalmonTooltip(ItemStack stack, Consumer<Component> lines)
+    {
+        Salmon.Variant variant = stack.getComponents().getOrDefault(DataComponents.SALMON_SIZE, Salmon.Variant.DEFAULT);
+
+        String variantName = variant.getSerializedName();
+        MutableComponent labelText = Component.translatable("minihud.label.salmon_tooltip.label_" + variantName);
+
+        lines.accept(labelText);
     }
 
     public static void addBeeTooltip(ItemStack stack, Consumer<Component> lines)

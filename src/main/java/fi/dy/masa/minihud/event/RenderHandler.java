@@ -354,6 +354,12 @@ public class RenderHandler implements IRenderer
             MiscUtils.addAxolotlTooltip(stack, list);
         }
 
+        if (Configs.Generic.SALMON_TOOLTIPS.getBooleanValue() &&
+                stack.getItem() == Items.SALMON_BUCKET)
+        {
+            MiscUtils.addSalmonTooltip(stack, list);
+        }
+
         if (Configs.Generic.BEE_TOOLTIPS.getBooleanValue() &&
             stack.has(DataComponents.BEES))
         {
