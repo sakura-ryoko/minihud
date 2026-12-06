@@ -333,13 +333,12 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
         {
             // check that the 3x3 chunks surrounding it are loaded, otherwise it reads plains border
             final LevelChunk[][] loaded = getLoadedChunksAround(world, pos);
-            LevelChunk chunk = loaded != null ? loaded[1][1] : null;
 
-            if (chunk != null)
+            if (loaded != null && loaded[1][1] != null)
             {
                 Runnable task = () -> {
                     List<ColoredQuad> quadsOut = new ArrayList<>();
-                    readBiomesAndFindEdges(chunk, pos, quadsOut, registry);
+                    readBiomesAndFindEdges(loaded, pos, quadsOut, registry);
                     // Drop the result if chunks got unloaded before the task finished. (reloaded chunks are new objects)
                     boolean valid = Arrays.deepEquals(loaded, getLoadedChunksAround(world, pos));
 
@@ -361,7 +360,7 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
                     this.scheduledChunks.add(pos);
                 }
 
-                WorkerDaemonHandler.INSTANCE.addTask(new ChunkWorkerTask(task, chunk.getPos(), cameraBlockPos));
+                WorkerDaemonHandler.INSTANCE.addTask(new ChunkWorkerTask(task, loaded[1][1].getPos(), cameraBlockPos));
             }
         }
         //long post = System.nanoTime(); System.out.printf("scheduleTasksForMissingChunks: %.6fs, scheduled: %d\n", ((double) post - (double) pre) / 1000000000D, count);
@@ -391,7 +390,7 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
         return chunks;
     }
 
-    private static int readBiomesAndFindEdges(LevelChunk chunk,
+    private static int readBiomesAndFindEdges(LevelChunk[][] chunks,
                                               SubChunkPos subChunkPos,
                                               List<ColoredQuad> quadsOut,
                                               Registry<Biome> registry)
@@ -401,16 +400,17 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
         final int startY = (subChunkPos.getY() << 4) - 1;
         final int startZ = (subChunkPos.getZ() << 4) - 1;
         Biome[][][] biomes = new Biome[18][18][18];
-        BiomeSource biomeSource = getBiomeSourceForChunk(chunk);
 
         // Read the biomes for the given chunk section, plus a one block shell around it
-        for (int y = 0; y < 18; ++y)
+        for (int x = 0; x < 18; ++x)
         {
             for (int z = 0; z < 18; ++z)
             {
-                for (int x = 0; x < 18; ++x)
+                // map 0 -> 0, [1, 16] -> 1, 17 -> 2
+                LevelChunk chunk = chunks[(x + 15) / 16][(z + 15) / 16];
+                for (int y = 0; y < 18; ++y)
                 {
-                    biomes[x][y][z] = biomeSource.getBiome(startX + x, startY + y, startZ + z);
+                    biomes[x][y][z] = chunk.getBiome(startX + x, startY + y, startZ + z).value();
                 }
             }
         }
@@ -818,20 +818,6 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
     public static int getColorFromHue(int hue)
     {
         return 0xFF000000 | (java.awt.Color.HSBtoRGB((float) (hue % 360) / 360f, 1f, 1f) & 0x00FFFFFF);
-    }
-
-    private static BiomeSource getBiomeSourceForChunk(LevelChunk chunk)
-    {
-        // TODO - BiomeManager was moved to ServerLevel only
-//        final BiomeManager biomeAccess = chunk.getLevel().getBiomeManager();
-        BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
-//        return (x, y, z) -> biomeAccess.getBiome(mutablePos.set(x, y, z)).value();
-        return (x, y, z) -> chunk.getBiome(mutablePos.set(x, y, z).immutable()).value();
-    }
-
-    private interface BiomeSource
-    {
-        Biome getBiome(int x, int y, int z);
     }
 
     protected record ColoredQuad(Vec3i start, int width, int height, Direction side, int biomeId)
