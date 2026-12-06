@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
@@ -172,12 +171,12 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
     {
         this.allocateBuffers();
         //long pre = System.nanoTime();
-        this.renderQuads(cameraPos, mc, profiler);
-        this.renderOutlines(cameraPos, mc, profiler);
+        this.renderQuads(cameraPos, profiler);
+        this.renderOutlines(cameraPos, profiler);
         //long post = System.nanoTime(); System.out.printf("renderQuads: %.6fs\n", ((double) post - (double) pre) / 1000000000D);
     }
 
-    private void renderQuads(Vec3d cameraPos, Minecraft mc, ProfilerFiller profiler)
+    private void renderQuads(Vec3d cameraPos, ProfilerFiller profiler)
     {
         double inset = 0.0001;
 
@@ -215,7 +214,7 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
         profiler.pop();
     }
 
-    private void renderOutlines(Vec3d cameraPos, Minecraft mc, ProfilerFiller profiler)
+    private void renderOutlines(Vec3d cameraPos, ProfilerFiller profiler)
     {
         double inset = 0.0001;
 
@@ -390,10 +389,10 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
         return chunks;
     }
 
-    private static int readBiomesAndFindEdges(LevelChunk[][] chunks,
-                                              SubChunkPos subChunkPos,
-                                              List<ColoredQuad> quadsOut,
-                                              Registry<Biome> registry)
+    private static void readBiomesAndFindEdges(LevelChunk[][] chunks,
+                                               SubChunkPos subChunkPos,
+                                               List<ColoredQuad> quadsOut,
+                                               Registry<Biome> registry)
     {
         //long pre = System.nanoTime();
         final int startX = (subChunkPos.getX() << 4) - 1;
@@ -416,13 +415,13 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
         }
         //long post = System.nanoTime(); System.out.printf("readBiomesAndFindEdges, reading biome data: %.6fs\n", ((double) post - (double) pre) / 1000000000D);
 
-        return buildQuadsFromBiomeData(startX, startY, startZ, biomes, quadsOut, registry);
+        buildQuadsFromBiomeData(startX, startY, startZ, biomes, quadsOut, registry);
     }
 
-    private static int buildQuadsFromBiomeData(int minX, int minY, int minZ,
-                                               Biome[][][] biomes,
-                                               List<ColoredQuad> quadsOut,
-                                               Registry<Biome> registry)
+    private static void buildQuadsFromBiomeData(int minX, int minY, int minZ,
+                                                Biome[][][] biomes,
+                                                List<ColoredQuad> quadsOut,
+                                                Registry<Biome> registry)
     {
         //long pre = System.nanoTime();
         ArrayList<EdgeStrip> stripList = new ArrayList<>();
@@ -473,7 +472,7 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
         }
         //long post = System.nanoTime(); System.out.printf("buildQuadsFromBiomeData, strips: %.6fs - count: %d\n", ((double) post - (double) pre) / 1000000000D, stripList.size());
 
-        return buildStripsToQuads(strips, stripList, quadsOut);
+        buildStripsToQuads(strips, stripList, quadsOut);
     }
 
     private static void buildStrips(int x, int y, int z, Direction.Axis axis, BlockPos minCorner,
@@ -589,9 +588,9 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
         }
     }
 
-    private static int buildStripsToQuads(EdgeStrip[][][][] strips,
-                                          ArrayList<EdgeStrip> stripList,
-                                          List<ColoredQuad> quadsOut)
+    private static void buildStripsToQuads(EdgeStrip[][][][] strips,
+                                           ArrayList<EdgeStrip> stripList,
+                                           List<ColoredQuad> quadsOut)
     {
         //long pre = System.nanoTime();
         byte[][][] handled = new byte[16][16][16];
@@ -638,8 +637,6 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
             quadsOut.add(new ColoredQuad(startPos, length, count, side, strip.biomeId));
         }
         //long post = System.nanoTime(); System.out.printf("buildStripsToQuads: %.6fs, quads: %d\n", ((double) post - (double) pre) / 1000000000D, quadsOut.size());
-
-        return  quadsOut.size();
     }
 
     private void createBiomeColors(Registry<Biome> registry)
@@ -777,26 +774,22 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
 
     private void assignColor(String biomeId, int color, Registry<Biome> registry)
     {
-        try
+        Identifier rl = Identifier.tryParse(biomeId);
+
+        if (rl != null)
         {
-			Identifier rl = Identifier.tryParse(biomeId);
+            Optional<Holder.Reference<Biome>> optional = registry.get(rl);
 
-			if (rl != null)
-			{
-				Optional<Holder.Reference<Biome>> optional = registry.get(rl);
+            if (optional.isPresent())
+            {
+                int id = registry.getId(optional.get().value());
 
-				if (optional.isPresent())
-				{
-					int id = registry.getId(optional.get().value());
-
-					if (id >= 0)
-					{
-						this.biomeColorsArray[id] = Color4f.fromColor(color, 0.25f);
-					}
-				}
-			}
+                if (id >= 0)
+                {
+                    this.biomeColorsArray[id] = Color4f.fromColor(color, 0.25f);
+                }
+            }
         }
-        catch (Exception ignore) {}
     }
 
     private interface ColorRegistry
@@ -823,7 +816,7 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
     protected record ColoredQuad(Vec3i start, int width, int height, Direction side, int biomeId)
     {
         @Override
-        public @Nonnull String toString()
+        public @NonNull String toString()
         {
             return "ColoredQuad{start=" + this.start + ", width=" + this.width + ", height=" + this.height +
                            ", side=" + this.side + ", biomeId=" + this.biomeId + '}';
@@ -832,40 +825,5 @@ public class OverlayRendererBiomeBorders extends OverlayRendererBase
 
     protected record EdgeStrip(Vec3i startPos, Direction side, int length, int biomeId)
     {
-        @Override
-        public boolean equals(Object o)
-        {
-            if (this == o)
-            {
-                return true;
-            }
-            if (o == null || this.getClass() != o.getClass())
-            {
-                return false;
-            }
-
-            EdgeStrip edgeStrip = (EdgeStrip) o;
-
-            if (this.startPos.equals(edgeStrip.startPos) == false)
-            {
-                return false;
-            }
-            return this.side == edgeStrip.side;
-        }
-
-        @Override
-        public int hashCode()
-        {
-            int result = this.startPos.hashCode();
-            result = 31 * result + this.side.hashCode();
-            return result;
-        }
-
-        @Override
-        public @NonNull String toString()
-        {
-            return String.format("EdgeStrip{startPos=%s, side=%s, length=%d, biomeId=%d}",
-                                 this.startPos, this.side, this.length, this.biomeId);
-        }
     }
 }
