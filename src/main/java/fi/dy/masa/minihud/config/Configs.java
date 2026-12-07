@@ -39,6 +39,7 @@ public class Configs implements IConfigHandler
     public static class Generic
     {
         public static final ConfigBoolean       AXOLOTL_TOOLTIPS                    = new ConfigBoolean("axolotlTooltips", false).apply(GENERIC_KEY);
+        public static final ConfigBoolean       SALMON_TOOLTIPS                     = new ConfigBoolean("salmonTooltips", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       BEE_TOOLTIPS                        = new ConfigBoolean("beeTooltips", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       DISABLE_VANILLA_BEE_TOOLTIPS        = new ConfigBoolean("disableVanillaBeeTooltips", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       BUNDLE_TOOLTIPS                     = new ConfigBoolean("bundleTooltips", true).apply(GENERIC_KEY);
@@ -154,6 +155,7 @@ public class Configs implements IConfigHandler
 
         public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
                 AXOLOTL_TOOLTIPS,
+                SALMON_TOOLTIPS,
                 BEE_TOOLTIPS,
                 DISABLE_VANILLA_BEE_TOOLTIPS,
                 BUNDLE_TOOLTIPS,
