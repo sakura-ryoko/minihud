@@ -51,10 +51,19 @@ public abstract class InfoLineRotationYawPitchSpeedBase extends InfoLine
 
 	    if (InfoToggle.SPEED.getBooleanValue())
 	    {
-		    double dx = ctx.ent().getX() - ctx.ent().xOld;
-		    double dy = ctx.ent().getY() - ctx.ent().yOld;
-		    double dz = ctx.ent().getZ() - ctx.ent().zOld;
-		    double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+		    double dist;
+
+		    if (Configs.Generic.SPEED_AVERAGE.getBooleanValue())
+		    {
+			    dist = this.getData().getSpeedTracker().getAverageSpeedBpt(Configs.Generic.SPEED_AVERAGE_TICKS.getIntegerValue());
+		    }
+		    else
+		    {
+			    double dx = ctx.ent().getX() - ctx.ent().xOld;
+			    double dy = ctx.ent().getY() - ctx.ent().yOld;
+			    double dz = ctx.ent().getZ() - ctx.ent().zOld;
+			    dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+		    }
 
 		    str.append(pre).append(this.qt(SPEED_KEY + speedUnits.suffix,
 		                                   speedUnits.convert(dist * 20)

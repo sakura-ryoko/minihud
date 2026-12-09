@@ -98,9 +98,16 @@ public abstract class ShapeBlocky extends ShapeBase
     public JsonObject toJson()
     {
         JsonObject obj = super.toJson();
-        obj.add("snap", new JsonPrimitive(this.snap.getStringValue()));
-        obj.add("combine_quads", new JsonPrimitive(this.combineQuads));
-        return obj;
+
+        if (obj != null)
+        {
+            obj.add("snap", new JsonPrimitive(this.snap.getStringValue()));
+            obj.add("combine_quads", new JsonPrimitive(true));
+
+            return obj;
+        }
+
+        return new JsonObject();
     }
 
     @Override
