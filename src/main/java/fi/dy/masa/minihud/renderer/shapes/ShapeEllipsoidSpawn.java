@@ -89,9 +89,16 @@ public class ShapeEllipsoidSpawn extends ShapeSpawnSphere
     public JsonObject toJson()
     {
         JsonObject obj = super.toJson();
-        obj.add("radius_y", new JsonPrimitive(this.radiusY));
-        obj.add("radius_z", new JsonPrimitive(this.radiusZ));
-        return obj;
+
+        if (obj != null)
+        {
+            obj.add("radius_y", new JsonPrimitive(this.radiusY));
+            obj.add("radius_z", new JsonPrimitive(this.radiusZ));
+
+            return obj;
+        }
+
+        return new JsonObject();
     }
 
     @Override
