@@ -206,8 +206,8 @@ public class HudDataManager implements IClientTickHandler
         {
             MiniHUD.debugLog("HudDataStorage#reset() - dimension change or log-in");
 
-            // Re-Register connection [OPTIONAL]
-//            this.reRegisterServux();
+            // Re-Register connection [Proxies need this]
+            this.reRegisterServux();
         }
 
         if (this.hasServuxServer())

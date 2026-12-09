@@ -36,10 +36,10 @@
     "accessWidener": "minihud.accesswidener",
 
 	"depends": {
-		"minecraft": "26.4-rc.1",
-		"malilib": ">=0.30.99- <0.31.0-"
+		"minecraft": ">=26.4 <27.1",
+		"malilib": ">=0.31.0- <0.32.0-"
 	},
 	"breaks": {
-		"malilib": "<0.30.99-"
+		"malilib": "<0.31.0-"
 	}
 }
