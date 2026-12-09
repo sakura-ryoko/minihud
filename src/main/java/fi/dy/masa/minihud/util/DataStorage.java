@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -49,6 +50,7 @@ import fi.dy.masa.malilib.util.position.PositionUtils;
 import fi.dy.masa.malilib.util.time.TickUtils;
 import fi.dy.masa.minihud.MiniHUD;
 import fi.dy.masa.minihud.Reference;
+import fi.dy.masa.minihud.config.Configs;
 import fi.dy.masa.minihud.config.RendererToggle;
 import fi.dy.masa.minihud.data.HudDataManager;
 import fi.dy.masa.minihud.data.MobCapDataHandler;
@@ -94,13 +96,14 @@ public class DataStorage
     private boolean structuresNeedUpdating;
     private boolean shouldRegisterStructureChannel;
     private BlockPos lastStructureUpdatePos;
-    private final ArrayListMultimap<StructureType, StructureData> structures;
+    private volatile ArrayListMultimap<StructureType, StructureData> structures;
     private long lastMetaRequestTime;
 
     // Other
     private final MobCapDataHandler mobCapData;
     private Vec3 distanceReferencePoint;
     private final int[] blockBreakCounter;
+    private final SpeedTracker speedTracker;
 
     private DataStorage()
     {
@@ -136,6 +139,7 @@ public class DataStorage
         this.mobCapData = new MobCapDataHandler();
         this.distanceReferencePoint = Vec3.ZERO;
         this.blockBreakCounter = new int[100];
+        this.speedTracker = new SpeedTracker();
     }
 
     public void onGameInit()
@@ -177,6 +181,7 @@ public class DataStorage
         }
 
         this.mobCapData.clear();
+        this.speedTracker.clear();
         this.serverTPSValid = false;
         this.hasSyncedTime = false;
         this.structuresNeedUpdating = true;
@@ -520,6 +525,37 @@ public class DataStorage
     public double getBlockBreakingSpeed()
     {
         return MiscUtils.intAverage(this.blockBreakCounter) * 20;
+    }
+
+    public void tickSpeedTracker(Minecraft mc)
+    {
+        if (!Configs.Generic.SPEED_AVERAGE.getBooleanValue() || mc.level == null)
+        {
+            this.speedTracker.clear();
+            return;
+        }
+
+        if (mc.isPaused())
+        {
+            return;
+        }
+
+        // Matches ctx.ent() used by RenderHandler for CAMERA-flagged speed lines
+        Entity entity = mc.getCameraEntity();
+
+        if (entity == null)
+        {
+            this.speedTracker.clear();
+            return;
+        }
+
+        this.speedTracker.sample(entity, mc.level.dimension(),
+                                 entity.getX(), entity.getY(), entity.getZ());
+    }
+
+    public SpeedTracker getSpeedTracker()
+    {
+        return this.speedTracker;
     }
 
     public boolean onSendChatMessage(String message)
@@ -1021,20 +1057,21 @@ public class DataStorage
         {
             MinecraftServer server = this.mc.getSingleplayerServer();
 
-            ((IMixinMinecraftServer) server).minihud_send(new TickTask(server.getTickCount(), () ->
-            {
-                synchronized (this.structures)
-                {
-                    this.addStructureDataFromGenerator(world, playerPos, maxRange);
-                }
-            }));
+//            ((IMixinMinecraftServer) server).minihud_send(new TickTask(server.getTickCount(), () ->
+//            {
+//                synchronized (this.structures)
+//                {
+//                    this.addStructureDataFromGenerator(world, playerPos, maxRange);
+//                }
+//            }));
+            server.execute(() ->
+                           {
+                               this.addStructureDataFromGenerator(world, playerPos, maxRange);
+                           });
         }
         else
         {
-            synchronized (this.structures)
-            {
-                this.structures.clear();
-            }
+            this.structures.clear();
         }
 
         this.lastStructureUpdatePos = playerPos;
@@ -1100,7 +1137,9 @@ public class DataStorage
 
     private void addStructureDataFromGenerator(ServerLevel world, BlockPos playerPos, int maxChunkRange)
     {
-        int lastCount = this.structures.size();
+//        int lastCount = this.structures.size();
+        if (!world.getServer().isSameThread()) { return; }
+        AtomicInteger lastCount = new AtomicInteger(this.structures.size());
 
         this.structures.clear();
 
@@ -1140,14 +1179,30 @@ public class DataStorage
                         start.isValid() &&
                         MiscUtils.isStructureWithinRange(start.getBoundingBox(), playerPos, maxChunkRange << 4))
                     {
-                        this.structures.put(type, StructureData.fromStructureStart(type, start));
+                        StructureData data = StructureData.fromStructureStart(type, start);
+//                        this.structures.put(type, StructureData.fromStructureStart(type, start));
+
+                        Minecraft.getInstance().execute(() -> this.addStructureFromGenerator(type, data));
                     }
                 }
             }
         }
 
-        MiniHUD.debugLog("addStructureDataFromGenerator: updated from the integrated server: {} -> {} structures", lastCount, this.structures.size());
-        this.structureRendererNeedsUpdate = true;
+//        MiniHUD.debugLog("addStructureDataFromGenerator: updated from the integrated server: {} -> {} structures", lastCount, this.structures.size());
+//        this.structureRendererNeedsUpdate = true;
+        Minecraft.getInstance().execute(() ->
+                                        {
+                                            MiniHUD.debugLog("addStructureDataFromGenerator: updated from the integrated server: {} -> {} structures", lastCount.get(), this.structures.size());
+                                            this.structureRendererNeedsUpdate = true;
+                                        });
+    }
+
+    private void addStructureFromGenerator(StructureType type, StructureData data)
+    {
+        if (this.mc.isSameThread())
+        {
+            this.structures.put(type, data);
+        }
     }
 
     public void handleCarpetServerTPSData(Component textComponent)

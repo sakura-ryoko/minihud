@@ -1,7 +1,15 @@
 package fi.dy.masa.minihud.event;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import javax.annotation.Nullable;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.RegistryAccess;
+
 import fi.dy.masa.malilib.interfaces.IWorldLoadListener;
 import fi.dy.masa.malilib.util.FileUtils;
 import fi.dy.masa.malilib.util.JsonUtils;
@@ -19,14 +27,6 @@ import fi.dy.masa.minihud.renderer.RenderContainer;
 import fi.dy.masa.minihud.renderer.shapes.ShapeManager;
 import fi.dy.masa.minihud.renderer.worker.WorkerDaemonHandler;
 import fi.dy.masa.minihud.util.DataStorage;
-import javax.annotation.Nullable;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.RegistryAccess;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 public class WorldLoadListener implements IWorldLoadListener
 {
@@ -121,20 +121,22 @@ public class WorldLoadListener implements IWorldLoadListener
         {
             if (Files.exists(file))
             {
-                try
-                {
-                    Files.delete(file);
-                }
-                catch (IOException e)
-                {
-                    MiniHUD.LOGGER.warn("writeDataPerDimension: Failed to delete file '{}'; {}", file, e.getLocalizedMessage());
-                }
+//                try
+//                {
+//                    Files.delete(file);
+//                }
+//                catch (IOException e)
+//                {
+//                    MiniHUD.LOGGER.warn("writeDataPerDimension: Failed to delete file '{}'; {}", file, e.getLocalizedMessage());
+//                }
+
+                FileUtils.delete(file, MiniHUD.LOGGER::warn);
             }
-
-            return;
         }
-
-        JsonUtils.writeJsonToFileAsPath(root, file);
+        else
+        {
+            JsonUtils.writeJsonToFileAsPath(root, file);
+        }
     }
 
     private void writeDataGlobal()
@@ -161,20 +163,22 @@ public class WorldLoadListener implements IWorldLoadListener
         {
             if (Files.exists(file))
             {
-                try
-                {
-                    Files.delete(file);
-                }
-                catch (IOException e)
-                {
-                    MiniHUD.LOGGER.warn("writeDataGlobal: Failed to delete file '{}'; {}", file, e.getLocalizedMessage());
-                }
+//                try
+//                {
+//                    Files.delete(file);
+//                }
+//                catch (IOException e)
+//                {
+//                    MiniHUD.LOGGER.warn("writeDataGlobal: Failed to delete file '{}'; {}", file, e.getLocalizedMessage());
+//                }
+
+                FileUtils.delete(file, MiniHUD.LOGGER::warn);
             }
-
-            return;
         }
-
-        JsonUtils.writeJsonToFileAsPath(root, file);
+        else
+        {
+            JsonUtils.writeJsonToFileAsPath(root, file);
+        }
     }
 
     private void readStoredDataPerDimension()
@@ -236,8 +240,13 @@ public class WorldLoadListener implements IWorldLoadListener
     {
         Path saveDir = getCurrentConfigDirectory();
 
-        if (!Files.exists(saveDir))
+        if (!Files.isDirectory(saveDir))
         {
+            if (Files.exists(saveDir))
+            {
+                FileUtils.delete(saveDir);
+            }
+
             FileUtils.createDirectoriesIfMissing(saveDir);
             //MiniHUD.debugLog("getCurrentStorageFile(): Creating directory '{}'.", saveDir.toAbsolutePath());
         }
@@ -245,6 +254,11 @@ public class WorldLoadListener implements IWorldLoadListener
         if (!Files.isDirectory(saveDir))
         {
             MiniHUD.LOGGER.warn("getCurrentStorageFile(): Failed to create the config directory '{}'", saveDir.toAbsolutePath());
+        }
+
+        if (!Files.isWritable(saveDir))
+        {
+            MiniHUD.LOGGER.warn("getCurrentStorageFile(): Config directory '{}' is not writable", saveDir.toAbsolutePath());
         }
 
         return saveDir.resolve(StringUtils.getStorageFileName(globalData, "", ".json", Reference.MOD_ID + "_default"));
