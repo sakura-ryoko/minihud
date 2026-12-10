@@ -141,6 +141,32 @@ public class RenderHandler implements IRenderer
             return;
         }
 
+//        System.out.printf("HUD // Screen: %s, isHidden: %s, debugFix: %s\n",
+//                          this.checkScreenBlackList() == false,
+//                          this.mc.gui.hud.isHidden() == false,
+//                          DebugDataManager.getInstance().shouldShowDebugHudFix() == false);
+
+        if (Configs.Generic.INVENTORY_PREVIEW_ENABLED.getBooleanValue() &&
+            Hotkeys.INVENTORY_PREVIEW.getKeybind().isKeybindHeld())
+        {
+            InventoryOverlayHandler.getInstance().getRenderContext(ctx, profiler);
+        }
+    }
+
+    /**
+     * Extract the MiniHUD info text before vanilla extracts the chat layer.
+     * This keeps the chat overlay above the MiniHUD text in the GUI render order.
+     */
+    public void minihud$extractInfoBeforeChat(GuiContext ctx)
+    {
+        if (Configs.Generic.MAIN_RENDERING_TOGGLE.getBooleanValue())
+        {
+            this.renderInfoText(ctx);
+        }
+    }
+
+    private void renderInfoText(GuiContext ctx)
+    {
 		if (DebugDataManager.getInstance().shouldShowDebugHudFix() &&
             this.mc.player != null && this.mc.gui.hud.isHidden() == false &&
             (this.checkScreenWhiteList() == false) &&
@@ -168,17 +194,6 @@ public class RenderHandler implements IRenderer
             RenderUtils.renderText(ctx, x, y, Configs.Generic.FONT_SCALE.getDoubleValue(), textColor, bgColor, alignment,
                                    useBackground, useShadow, Configs.Generic.HUD_STATUS_EFFECTS_SHIFT.getBooleanValue(),
                                    this.lines);
-        }
-
-//        System.out.printf("HUD // Screen: %s, isHidden: %s, debugFix: %s\n",
-//                          this.checkScreenBlackList() == false,
-//                          this.mc.gui.hud.isHidden() == false,
-//                          DebugDataManager.getInstance().shouldShowDebugHudFix() == false);
-
-        if (Configs.Generic.INVENTORY_PREVIEW_ENABLED.getBooleanValue() &&
-            Hotkeys.INVENTORY_PREVIEW.getKeybind().isKeybindHeld())
-        {
-            InventoryOverlayHandler.getInstance().getRenderContext(ctx, profiler);
         }
     }
 
