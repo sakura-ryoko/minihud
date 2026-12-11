@@ -28,6 +28,7 @@ import fi.dy.masa.minihud.renderer.RenderContainer;
 import fi.dy.masa.minihud.renderer.shapes.ShapeManager;
 import fi.dy.masa.minihud.renderer.worker.WorkerDaemonHandler;
 import fi.dy.masa.minihud.util.DataStorage;
+import fi.dy.masa.minihud.util.StorageFileUtils;
 
 public class WorldLoadListener implements IWorldLoadListener
 {
@@ -100,131 +101,161 @@ public class WorldLoadListener implements IWorldLoadListener
 
     private void writeDataPerDimension()
     {
-        Path file = getCurrentStorageFile(false);
-        JsonObject root = new JsonObject();
-
-        JsonObject entry = DataStorage.getInstance().toJson();
-
-        if (!entry.isEmpty())
+        try
         {
-            root.add("data_storage", entry);
-        }
+            Path file = getCurrentStorageFile(false);
+            JsonObject root = new JsonObject();
 
-        entry = ShapeManager.INSTANCE.toJson();
+            JsonObject entry = DataStorage.getInstance().toJson();
 
-        if (!entry.isEmpty())
-        {
-            root.add("shapes", entry);
-        }
-
-        // Delete file if the data is "empty"
-        if (root.isEmpty())
-        {
-            if (Files.exists(file))
+            if (!entry.isEmpty())
             {
-                try
-                {
-                    Files.delete(file);
-                }
-                catch (IOException e)
-                {
-                    MiniHUD.LOGGER.warn("writeDataPerDimension: Failed to delete file '{}'; {}", file, e.getLocalizedMessage());
-                }
+                root.add("data_storage", entry);
             }
 
-            return;
-        }
+            entry = ShapeManager.INSTANCE.toJson();
 
-        JsonUtils.writeJsonToFile(root, file);
+            if (!entry.isEmpty())
+            {
+                root.add("shapes", entry);
+            }
+
+            // Delete file if the data is "empty"
+            if (root.isEmpty())
+            {
+                if (Files.exists(file))
+                {
+                    try
+                    {
+                        Files.delete(file);
+                    }
+                    catch (IOException e)
+                    {
+                        MiniHUD.LOGGER.warn("writeDataPerDimension: Failed to delete file '{}'; {}", file, e.getLocalizedMessage());
+                    }
+                }
+
+                return;
+            }
+
+            JsonUtils.writeJsonToFile(root, file);
+        }
+        catch (Exception e)
+        {
+            // Never let a storage file problem take the game down
+            MiniHUD.LOGGER.error("writeDataPerDimension: Failed to store the data; {}", e.toString());
+        }
     }
 
     private void writeDataGlobal()
     {
-        Path file = getCurrentStorageFile(true);
-        JsonObject root = new JsonObject();
-
-        JsonObject entry = RenderContainer.INSTANCE.toJson();
-
-        if (!entry.isEmpty())
+        try
         {
-            root.add("renderers", entry);
-        }
+            Path file = getCurrentStorageFile(true);
+            JsonObject root = new JsonObject();
 
-        entry = HudDataManager.getInstance().toJson();
+            JsonObject entry = RenderContainer.INSTANCE.toJson();
 
-        if (!entry.isEmpty())
-        {
-            root.add("hud_data", entry);
-        }
-
-        // Delete file if the data is "empty"
-        if (root.isEmpty())
-        {
-            if (Files.exists(file))
+            if (!entry.isEmpty())
             {
-                try
-                {
-                    Files.delete(file);
-                }
-                catch (IOException e)
-                {
-                    MiniHUD.LOGGER.warn("writeDataGlobal: Failed to delete file '{}'; {}", file, e.getLocalizedMessage());
-                }
+                root.add("renderers", entry);
             }
 
-            return;
-        }
+            entry = HudDataManager.getInstance().toJson();
 
-        JsonUtils.writeJsonToFile(root, file);
+            if (!entry.isEmpty())
+            {
+                root.add("hud_data", entry);
+            }
+
+            // Delete file if the data is "empty"
+            if (root.isEmpty())
+            {
+                if (Files.exists(file))
+                {
+                    try
+                    {
+                        Files.delete(file);
+                    }
+                    catch (IOException e)
+                    {
+                        MiniHUD.LOGGER.warn("writeDataGlobal: Failed to delete file '{}'; {}", file, e.getLocalizedMessage());
+                    }
+                }
+
+                return;
+            }
+
+            JsonUtils.writeJsonToFile(root, file);
+        }
+        catch (Exception e)
+        {
+            // Never let a storage file problem take the game down
+            MiniHUD.LOGGER.error("writeDataGlobal: Failed to store the data; {}", e.toString());
+        }
     }
 
     private void readStoredDataPerDimension()
     {
-        // Per-dimension file
-        Path file = getCurrentStorageFile(false);
-        JsonElement element = JsonUtils.parseJsonFile(file);
-
-        if (element != null && element.isJsonObject())
+        try
         {
-            JsonObject root = element.getAsJsonObject();
+            // Per-dimension file
+            Path file = getCurrentStorageFile(false);
+            JsonElement element = JsonUtils.parseJsonFile(file);
 
-            if (JsonUtils.hasObject(root, "shapes"))
+            if (element != null && element.isJsonObject())
             {
-                ShapeManager.INSTANCE.fromJson(JsonUtils.getNestedObject(root, "shapes", false));
-            }
+                JsonObject root = element.getAsJsonObject();
 
-            if (JsonUtils.hasObject(root, "data_storage"))
-            {
-                DataStorage.getInstance().fromJson(JsonUtils.getNestedObject(root, "data_storage", false));
-            }
+                if (JsonUtils.hasObject(root, "shapes"))
+                {
+                    ShapeManager.INSTANCE.fromJson(JsonUtils.getNestedObject(root, "shapes", false));
+                }
 
-            // Backwards compat
-            if (JsonUtils.hasObject(root, "hud_data"))
-            {
-                HudDataManager.getInstance().fromJson(JsonUtils.getNestedObject(root, "hud_data", false));
+                if (JsonUtils.hasObject(root, "data_storage"))
+                {
+                    DataStorage.getInstance().fromJson(JsonUtils.getNestedObject(root, "data_storage", false));
+                }
+
+                // Backwards compat
+                if (JsonUtils.hasObject(root, "hud_data"))
+                {
+                    HudDataManager.getInstance().fromJson(JsonUtils.getNestedObject(root, "hud_data", false));
+                }
             }
+        }
+        catch (Exception e)
+        {
+            MiniHUD.LOGGER.error("readStoredDataPerDimension: Failed to read the stored data; {}", e.toString());
         }
     }
 
     private void readStoredDataGlobal()
     {
-        // Global file
-        Path file = getCurrentStorageFile(true);
-        JsonElement element = JsonUtils.parseJsonFile(file);
-
-        if (element != null && element.isJsonObject())
+        try
         {
-            JsonObject root = element.getAsJsonObject();
+            // Global file
+            Path file = getCurrentStorageFile(true);
+            JsonElement element = JsonUtils.parseJsonFile(file);
 
-            if (JsonUtils.hasObject(root, "renderers"))
+            if (element != null && element.isJsonObject())
             {
-                RenderContainer.INSTANCE.fromJson(JsonUtils.getNestedObject(root, "renderers", false));
-            }
+                JsonObject root = element.getAsJsonObject();
 
-            if (JsonUtils.hasObject(root, "hud_data"))
-            {
-                HudDataManager.getInstance().fromJson(JsonUtils.getNestedObject(root, "hud_data", false));
+                if (JsonUtils.hasObject(root, "renderers"))
+                {
+                    RenderContainer.INSTANCE.fromJson(JsonUtils.getNestedObject(root, "renderers", false));
+                }
+
+                if (JsonUtils.hasObject(root, "hud_data"))
+                {
+                    HudDataManager.getInstance().fromJson(JsonUtils.getNestedObject(root, "hud_data", false));
+                }
             }
+        }
+        catch (Exception e)
+        {
+            MiniHUD.LOGGER.error("readStoredDataGlobal: Failed to read the stored data; {}", e.toString());
         }
     }
 
@@ -248,6 +279,36 @@ public class WorldLoadListener implements IWorldLoadListener
             MiniHUD.LOGGER.warn("getCurrentStorageFile(): Failed to create the config directory '{}'", saveDir.toAbsolutePath());
         }
 
-        return saveDir.resolve(StringUtils.getStorageFileName(globalData, "", ".json", Reference.MOD_ID + "_default"));
+        // The illegal file name characters are removed by MaLiLib, so this can not contain
+        // a '?' or any other character that is illegal in file names on this platform,
+        // even if the server address is something like "spbr.114514.me?_id=spbr23".
+        String fileName = StringUtils.getStorageFileName(globalData, "", ".json", Reference.MOD_ID + "_default");
+        Path file = StorageFileUtils.resolveStorageFile(saveDir, fileName);
+
+        if (file == null)
+        {
+            MiniHUD.LOGGER.warn("getCurrentStorageFile(): Invalid storage file name '{}', using the default name instead", fileName);
+
+            file = saveDir.resolve(StorageFileUtils.getFallbackFileName());
+        }
+
+        if (Files.exists(file) == false)
+        {
+            migrateLegacyStorageFile(saveDir, file, globalData);
+        }
+
+        return file;
+    }
+
+    /**
+     * Migrates a data file that was stored under the old (un-sanitized) name, so that the
+     * existing per-server/per-dimension data (seeds, structures, shapes etc.) is not lost
+     * because of the sanitizing change.
+     */
+    private static void migrateLegacyStorageFile(Path saveDir, Path newFile, boolean globalData)
+    {
+        String legacyName = StringUtils.getLegacyStorageFileName(globalData, "", ".json", Reference.MOD_ID + "_default");
+
+        StorageFileUtils.migrateLegacyFile(saveDir, newFile, legacyName, MiniHUD.LOGGER);
     }
 }
