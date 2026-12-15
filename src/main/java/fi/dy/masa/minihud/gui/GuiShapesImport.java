@@ -184,30 +184,33 @@ public class GuiShapesImport extends GuiShapesBrowserBase implements ISelectionL
 				if (!Files.exists(file) || !Files.isReadable(file))
 				{
 					this.gui.addMessage(Message.MessageType.ERROR, "minihud.error.shape_import.cant_read_file", file.getFileName());
-					return true;
+					return false;
 				}
 
 				if (!fileName.endsWith(ShapeManager.SHAPE_FILE_EXT) &&
                     !fileName.endsWith(".shape"))   // Deprecated
 				{
 					this.gui.addMessage(Message.MessageType.ERROR, "minihud.error.shape_import.unsupported_type", file.getFileName());
-					return true;
+					return false;
 				}
 
 				if (this.type == Type.RENAME_FILE)
 				{
 					FileRenamer renamer = new FileRenamer(file, this.gui.getListWidget(), Configs.Generic.DISPLAY_FILE_OPS_FEEDBACK.getBooleanValue());
 					GuiBase.openGui(new GuiTextInputFeedback(256, "minihud.gui.title.rename_file", entry.name(), this.gui, renamer));
+					return true;
 				}
 				else if (this.type == Type.COPY_FILE)
 				{
 					FileCopier copier = new FileCopier(file, this.gui.getListWidget(), Configs.Generic.DISPLAY_FILE_OPS_FEEDBACK.getBooleanValue());
 					GuiBase.openGui(new GuiTextInputFeedback(256, "minihud.gui.title.copy_file", entry.name(), this.gui, copier));
+					return true;
 				}
 				else if (this.type == Type.DELETE_FILE)
 				{
 					FileDeleter deleter = new FileDeleter(entry.getFullPath(), this.gui.getListWidget(), Configs.Generic.DISPLAY_FILE_OPS_FEEDBACK.getBooleanValue());
 					GuiBase.openGui(new GuiConfirmAction(400, "minihud.gui.title.confirm_file_deletion", deleter, this.gui, "minihud.gui.message.confirm_file_deletion", entry.name()));
+					return true;
 				}
 
 				ShapeBase shape = ShapeManager.loadShapeFromFile(file);
@@ -215,18 +218,20 @@ public class GuiShapesImport extends GuiShapesBrowserBase implements ISelectionL
 				if (shape == null)
 				{
 					this.gui.addMessage(Message.MessageType.ERROR, "minihud.error.shape_import.cant_read_file", file.getFileName());
-					return true;
+					return false;
 				}
 
 				if (this.type == Type.IMPORT)
 				{
 					ShapeManager.INSTANCE.addShape(shape);
 					GuiBase.openGui(this.gui.getParent());
+					return true;
 				}
 				else if (this.type == Type.RENAME_SHAPE)
 				{
 					String oldName = shape.getDisplayName();
 					GuiBase.openGui(new GuiTextInputFeedback(256, "minihud.gui.title.rename_shape", oldName, this.gui, new ShapeRenamer(file, this.gui)));
+					return true;
 				}
 			}
 

@@ -1,12 +1,16 @@
 package fi.dy.masa.minihud.gui.widgets;
 
 import java.util.List;
+
 import net.minecraft.client.input.MouseButtonEvent;
+
 import fi.dy.masa.malilib.gui.GuiBase;
-import fi.dy.masa.malilib.gui.button.*;
+import fi.dy.masa.malilib.gui.button.ButtonBase;
+import fi.dy.masa.malilib.gui.button.ButtonGeneric;
+import fi.dy.masa.malilib.gui.button.ButtonOnOff;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.minihud.gui.GuiShapeEditor;
@@ -107,7 +111,8 @@ public class WidgetShapeEntry extends WidgetListEntryBase<ShapeBase>
 
         if (ctx.mouseX() >= this.x && ctx.mouseX() < this.buttonsStartX && ctx.mouseY() >= this.y && ctx.mouseY() <= this.y + this.height)
         {
-            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), this.hoverLines);
+//            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), this.hoverLines);
+            ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), this.hoverLines);
         }
     }
 

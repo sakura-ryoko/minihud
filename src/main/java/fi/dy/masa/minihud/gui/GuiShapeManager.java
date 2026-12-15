@@ -35,7 +35,6 @@ public class GuiShapeManager extends GuiListBase<ShapeBase, WidgetShapeEntry, Wi
 
         // The position will get updated later
         this.widgetDropDown = new WidgetDropDownList<>(0, 0, 160, 18, 200, 10, ImmutableList.copyOf(ShapeType.values()), ShapeType::getDisplayName);
-//        this.widgetDropDown.setZLevel(100);
     }
 
     @Override
@@ -60,7 +59,11 @@ public class GuiShapeManager extends GuiListBase<ShapeBase, WidgetShapeEntry, Wi
         this.clearWidgets();
 //        this.clearButtons();
         this.createTabButtons();
-        this.getListWidget().refreshEntries();
+
+        if (this.getListWidget() != null)
+        {
+            this.getListWidget().refreshEntries();
+        }
     }
 
     protected void createTabButtons()

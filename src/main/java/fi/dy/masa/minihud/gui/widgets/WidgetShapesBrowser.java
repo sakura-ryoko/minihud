@@ -115,7 +115,8 @@ public class WidgetShapesBrowser extends WidgetFileBrowserBase
 
 			for (String line : lines)
 			{
-				this.drawString(ctx, line, x, y, textColor);
+//				this.drawString(ctx, line, x, y, textColor);
+				ctx.drawString(line, x, y, textColor, false);
 				y += 12;
 			}
 		}

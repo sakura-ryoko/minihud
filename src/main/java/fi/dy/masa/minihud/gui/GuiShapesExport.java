@@ -44,13 +44,13 @@ public class GuiShapesExport extends GuiShapesExportBase
 				if (!Files.isDirectory(dir))
 				{
 					this.gui.addMessage(Message.MessageType.ERROR, "minihud.error.shape_export.invalid_directory", dir.toAbsolutePath());
-					return true;
+					return false;
 				}
 
 				if (fileName.isEmpty())
 				{
 					this.gui.addMessage(Message.MessageType.ERROR, "minihud.error.shape_export.invalid_name", fileName);
-					return true;
+					return false;
 				}
 
 				String tempFileName = fileName;
