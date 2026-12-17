@@ -555,7 +555,6 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
 
         String hover = StringUtils.translate("malilib.gui.button.hover.plus_minus_tip");
         ButtonGeneric button = new ButtonGeneric(x, y, MaLiLibIcons.BTN_PLUSMINUS_16, hover);
-        button.setScrollToClick(true);
         this.addButton(button, new ButtonListenerDoubleModifier(coordinateSource, (v) -> {
             coordinateConsumer.accept(v);
             textField.setValueWrapper("" + coordinateSource.getAsDouble());
@@ -585,7 +584,6 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
         {
             String hover = StringUtils.translate("malilib.gui.button.hover.plus_minus_tip");
             ButtonGeneric button = new ButtonGeneric(x + 54, y - 1, MaLiLibIcons.BTN_PLUSMINUS_16, hover);
-            button.setScrollToClick(true);
             this.addButton(button, new ButtonListenerDoubleModifier(supplier, new ChainedDoubleConsumer(consumer, (val) -> txtField.setValueWrapper(String.valueOf(supplier.getAsDouble())) )));
         }
     }
@@ -603,7 +601,6 @@ public class GuiShapeEditor extends GuiRenderLayerEditBase
         {
             String hover = StringUtils.translate("malilib.gui.button.hover.plus_minus_tip");
             ButtonGeneric button = new ButtonGeneric(x + 54, y - 1, MaLiLibIcons.BTN_PLUSMINUS_16, hover);
-            button.setScrollToClick(true);
             this.addButton(button, new ButtonListenerIntModifier(supplier, new ChainedIntConsumer(consumer, (val) -> txtField.setValueWrapper(String.valueOf(supplier.getAsInt())) )));
         }
     }
