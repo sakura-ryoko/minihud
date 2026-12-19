@@ -42,12 +42,25 @@ public class InfoLineSpeedHV extends InfoLine
     {
 	    SpeedUnits speedUnits = (SpeedUnits) Configs.Generic.SPEED_UNITS.getOptionListValue();
         List<Entry> list = new ArrayList<>();
-	    double dx = ent.getX() - ent.xOld;
-	    double dy = ent.getY() - ent.yOld;
-	    double dz = ent.getZ() - ent.zOld;
+	    double horiz;
+	    double dy;
+
+	    if (Configs.Generic.SPEED_AVERAGE.getBooleanValue())
+	    {
+		    int window = Configs.Generic.SPEED_AVERAGE_TICKS.getIntegerValue();
+		    horiz = this.getData().getSpeedTracker().getAverageHorizontalSpeedBpt(window);
+		    dy = this.getData().getSpeedTracker().getAverageDeltaY(window);
+	    }
+	    else
+	    {
+		    double dx = ent.getX() - ent.xOld;
+		    dy = ent.getY() - ent.yOld;
+		    double dz = ent.getZ() - ent.zOld;
+		    horiz = Math.sqrt(dx * dx + dz * dz);
+	    }
 
 	    list.add(this.translate(SPEED_KEY+speedUnits.suffix,
-	                            speedUnits.convert(Math.sqrt(dx * dx + dz * dz) * 20),
+	                            speedUnits.convert(horiz * 20),
 	                            speedUnits.convert(dy * 20)
 	    ));
 

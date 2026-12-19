@@ -132,6 +132,8 @@ public class Configs implements IConfigHandler
         public static final ConfigBoolean       SPAWN_REAL_OUTER_OVERLAY_ENABLED    = new ConfigBoolean("spawnRealOuterOverlayEnabled", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       SPAWN_REAL_REDSTONE_OVERLAY_ENABLED = new ConfigBoolean("spawnRealRedstoneOverlayEnabled", false).apply(GENERIC_KEY);
         public static final ConfigInteger       SPAWNABLE_COLUMNS_OVERLAY_RADIUS    = new ConfigInteger("spawnableColumnHeightsOverlayRadius", 40, 0, 128).apply(GENERIC_KEY);
+        public static final ConfigBoolean       SPEED_AVERAGE                       = new ConfigBoolean("speedAverage", false).apply(GENERIC_KEY);
+        public static final ConfigInteger       SPEED_AVERAGE_TICKS                 = new ConfigInteger("speedAverageTicks", 20, SpeedTracker.MIN_WINDOW, SpeedTracker.MAX_WINDOW).apply(GENERIC_KEY);
         public static final ConfigOptionList    SPEED_UNITS                         = new ConfigOptionList("speedUnits", SpeedUnits.MPS).apply(GENERIC_KEY);
         public static final ConfigBoolean       STRUCTURES_RENDER_THROUGH           = new ConfigBoolean("structuresRenderThrough", false).apply(GENERIC_KEY);
 	    public static final ConfigBoolean       STRUCTURES_RENDER_OUTLINES          = new ConfigBoolean("structuresRenderOutlines", false).apply(GENERIC_KEY);
@@ -207,6 +209,8 @@ public class Configs implements IConfigHandler
                 SPAWN_PLAYER_REDSTONE_OVERLAY_ENABLED,
                 SPAWN_REAL_OUTER_OVERLAY_ENABLED,
                 SPAWN_REAL_REDSTONE_OVERLAY_ENABLED,
+                SPEED_AVERAGE,
+                SPEED_AVERAGE_TICKS,
                 SPEED_UNITS,
                 STRUCTURES_RENDER_THROUGH,
                 STRUCTURES_RENDER_OUTLINES,
