@@ -49,6 +49,7 @@ import fi.dy.masa.malilib.util.position.Vec3d;
 import fi.dy.masa.malilib.util.time.TickUtils;
 import fi.dy.masa.minihud.MiniHUD;
 import fi.dy.masa.minihud.Reference;
+import fi.dy.masa.minihud.config.Configs;
 import fi.dy.masa.minihud.config.RendererToggle;
 import fi.dy.masa.minihud.data.HudDataManager;
 import fi.dy.masa.minihud.data.MobCapDataHandler;
@@ -101,6 +102,7 @@ public class DataStorage
     private final MobCapDataHandler mobCapData;
     private Vec3d distanceReferencePoint;
     private final int[] blockBreakCounter;
+    private final SpeedTracker speedTracker;
 
     private DataStorage()
     {
@@ -136,6 +138,7 @@ public class DataStorage
         this.mobCapData = new MobCapDataHandler();
         this.distanceReferencePoint = Vec3d.ZERO;
         this.blockBreakCounter = new int[100];
+        this.speedTracker = new SpeedTracker();
     }
 
     public void onGameInit()
@@ -177,6 +180,7 @@ public class DataStorage
         }
 
         this.mobCapData.clear();
+        this.speedTracker.clear();
         this.serverTPSValid = false;
         this.hasSyncedTime = false;
         this.structuresNeedUpdating = true;
@@ -520,6 +524,37 @@ public class DataStorage
     public double getBlockBreakingSpeed()
     {
         return MiscUtils.intAverage(this.blockBreakCounter) * 20;
+    }
+
+    public void tickSpeedTracker(Minecraft mc)
+    {
+        if (!Configs.Generic.SPEED_AVERAGE.getBooleanValue() || mc.level == null)
+        {
+            this.speedTracker.clear();
+            return;
+        }
+
+        if (mc.isPaused())
+        {
+            return;
+        }
+
+        // Matches ctx.ent() used by RenderHandler for CAMERA-flagged speed lines
+        Entity entity = mc.getCameraEntity();
+
+        if (entity == null)
+        {
+            this.speedTracker.clear();
+            return;
+        }
+
+        this.speedTracker.sample(entity, mc.level.dimension(),
+                                 entity.getX(), entity.getY(), entity.getZ());
+    }
+
+    public SpeedTracker getSpeedTracker()
+    {
+        return this.speedTracker;
     }
 
     public boolean onSendChatMessage(String message)

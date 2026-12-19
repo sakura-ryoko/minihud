@@ -42,9 +42,23 @@ public class InfoLineSpeedAxis extends InfoLine
     {
 	    SpeedUnits speedUnits = (SpeedUnits) Configs.Generic.SPEED_UNITS.getOptionListValue();
 	    List<Entry> list = new ArrayList<>();
-	    double dx = ent.getX() - ent.xOld;
-	    double dy = ent.getY() - ent.yOld;
-	    double dz = ent.getZ() - ent.zOld;
+	    double dx;
+	    double dy;
+	    double dz;
+
+	    if (Configs.Generic.SPEED_AVERAGE.getBooleanValue())
+	    {
+		    int window = Configs.Generic.SPEED_AVERAGE_TICKS.getIntegerValue();
+		    dx = this.getData().getSpeedTracker().getAverageDeltaX(window);
+		    dy = this.getData().getSpeedTracker().getAverageDeltaY(window);
+		    dz = this.getData().getSpeedTracker().getAverageDeltaZ(window);
+	    }
+	    else
+	    {
+		    dx = ent.getX() - ent.xOld;
+		    dy = ent.getY() - ent.yOld;
+		    dz = ent.getZ() - ent.zOld;
+	    }
 
 	    list.add(this.translate(SPEED_KEY+ speedUnits.suffix,
 	                            speedUnits.convert(dx * 20),
