@@ -337,25 +337,30 @@ public abstract class ShapeTaperedBase extends ShapeBase
 	{
 		JsonObject obj = super.toJson();
 
-		if (this.maxRadius != DEFAULT_MAX_RADIUS)
+		if (obj != null)
 		{
-			obj.add("max_radius", new JsonPrimitive(this.maxRadius));
+			if (this.maxRadius != DEFAULT_MAX_RADIUS)
+			{
+				obj.add("max_radius", new JsonPrimitive(this.maxRadius));
+			}
+
+			if (this.maxHeight != DEFAULT_MAX_HEIGHT)
+			{
+				obj.add("max_height", new JsonPrimitive(this.maxHeight));
+			}
+
+			obj.add("origin_x", new JsonPrimitive(this.origin.getX()));
+			obj.add("origin_y", new JsonPrimitive(this.origin.getY()));
+			obj.add("origin_z", new JsonPrimitive(this.origin.getZ()));
+			obj.add("bottom_radius", new JsonPrimitive(this.bottomRadius));
+			obj.add("top_radius", new JsonPrimitive(this.topRadius));
+			obj.add("height", new JsonPrimitive(this.height));
+			obj.add("direction", new JsonPrimitive(this.direction.getName()));
+
+			return obj;
 		}
 
-		if (this.maxHeight != DEFAULT_MAX_HEIGHT)
-		{
-			obj.add("max_height", new JsonPrimitive(this.maxHeight));
-		}
-
-		obj.add("origin_x", new JsonPrimitive(this.origin.getX()));
-		obj.add("origin_y", new JsonPrimitive(this.origin.getY()));
-		obj.add("origin_z", new JsonPrimitive(this.origin.getZ()));
-		obj.add("bottom_radius", new JsonPrimitive(this.bottomRadius));
-		obj.add("top_radius", new JsonPrimitive(this.topRadius));
-		obj.add("height", new JsonPrimitive(this.height));
-		obj.add("direction", new JsonPrimitive(this.direction.getName()));
-
-		return obj;
+		return new JsonObject();
 	}
 
 	@Override

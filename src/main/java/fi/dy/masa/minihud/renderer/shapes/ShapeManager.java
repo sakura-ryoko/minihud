@@ -176,15 +176,19 @@ public class ShapeManager
         for (int i = 0; i < this.shapes.size(); ++i)
         {
             ShapeBase shape = this.shapes.get(i);
-            arr.add(shape.toJson());
 
-            if (this.selectedShape == shape)
+            if (shape != null)
             {
-                selected = i;
+                arr.add(shape.toJson());
+
+                if (this.selectedShape == shape)
+                {
+                    selected = i;
+                }
             }
         }
 
-        if (arr.size() > 0)
+        if (!arr.isEmpty())
         {
             obj.add("shapes", arr);
         }

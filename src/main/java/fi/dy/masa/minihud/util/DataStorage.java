@@ -1239,7 +1239,7 @@ public class DataStorage
     {
         JsonObject obj = new JsonObject();
 
-        if (!this.distanceReferencePoint.equals(Vec3.ZERO))
+        if (!this.distanceReferencePoint.equals(Vec3d.ZERO))
         {
             obj.add("distance_pos", JsonUtils.vec3dToJson(this.distanceReferencePoint));
         }

@@ -90,9 +90,16 @@ public class ShapeSpawnSphereClippedY extends ShapeSpawnSphere
     public JsonObject toJson()
     {
         JsonObject obj = super.toJson();
-        obj.add("top_trim", new JsonPrimitive(this.topTrim));
-        obj.add("bottom_trim", new JsonPrimitive(this.bottomTrim));
-        return obj;
+
+        if (obj != null)
+        {
+            obj.add("top_trim", new JsonPrimitive(this.topTrim));
+            obj.add("bottom_trim", new JsonPrimitive(this.bottomTrim));
+
+            return obj;
+        }
+
+        return new JsonObject();
     }
 
     @Override
