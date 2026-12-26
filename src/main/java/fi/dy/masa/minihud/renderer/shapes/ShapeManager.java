@@ -8,6 +8,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import com.google.gson.*;
 
+import fi.dy.masa.malilib.util.FileUtils;
 import fi.dy.masa.malilib.util.data.json.JsonUtils;
 import fi.dy.masa.minihud.MiniHUD;
 import fi.dy.masa.minihud.renderer.RenderContainer;
@@ -102,15 +103,17 @@ public class ShapeManager
 
         if (exists && overwrite)
         {
-            try
-            {
-                Files.delete(file);
-            }
-            catch (IOException e)
-            {
-                MiniHUD.LOGGER.error("ShapeManager#exportShapeToFile: Failed to delete file '{}'; {}", file.getFileName().toString(), e.getLocalizedMessage());
-                return false;
-            }
+//            try
+//            {
+//                Files.delete(file);
+//            }
+//            catch (IOException e)
+//            {
+//                MiniHUD.LOGGER.error("ShapeManager#exportShapeToFile: Failed to delete file '{}'; {}", file.getFileName().toString(), e.getLocalizedMessage());
+//                return false;
+//            }
+
+            FileUtils.delete(file, MiniHUD.LOGGER::warn);
         }
         else if (exists)
         {

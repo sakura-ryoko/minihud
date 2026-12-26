@@ -130,7 +130,7 @@ public class WorldLoadListener implements IWorldLoadListener
 //                    MiniHUD.LOGGER.warn("writeDataPerDimension: Failed to delete file '{}'; {}", file, e.getLocalizedMessage());
 //                }
 
-                FileUtils.delete(file);
+                FileUtils.delete(file, MiniHUD.LOGGER::warn);
             }
         }
         else
